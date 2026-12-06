@@ -143,12 +143,39 @@
   const code = ['کد گارانتی یا سریال ثبت‌شده', 'DEMO-PHYSICAL-001'];
   const registration = [mobile, ['نام خریدار', 'خریدار نمونه'], ['سریال دستگاه', 'DEMO-PHYSICAL-001']];
   const forms = {
+    authenticity: [[['کد اصالت یا سریال کالا', code[1]]], 'استعلام اصالت کالا'],
+    service: [[['نوع درخواست','تعمیر'], ['شرح مشکل','هدفون شارژ نمی‌شود.'], ['پیوست اختیاری','تصویر کالا']], 'ثبت درخواست خدمات'],
     lookup: [[code, mobile], 'استعلام و بررسی گارانتی'],
     register: [[...registration, ['نام محصول', 'هدفون بی‌سیم'], ['محل خرید', 'فروش حضوری']], 'تأیید موبایل و ادامهٔ ثبت'],
     bulk: [[...registration, ['سریال دستگاه دوم', 'DEMO-PHYSICAL-002'], ['سریال دستگاه سوم', 'DEMO-PHYSICAL-003']], 'تأیید موبایل و ادامهٔ ثبت گروهی'],
     activate: [[mobile, code], 'دریافت رمز یک‌بارمصرف']
   };
+  const outcome = preview.querySelector('.preview-outcome');
+  const outcomes = {
+    authenticity: '✓ اصالت کالا تأیید شد. هدفون بی‌سیم با قاب شارژ. در فروشگاه تصویر و توضیح منتشرشدهٔ کالا هم نمایش داده می‌شود.',
+    lookup: '✓ پوشش فعال است. پایان اعتبار ' + document.querySelector('.scene-answer time').textContent,
+    register: 'سریال جدید برای بررسی مدیر ثبت شد.',
+    bulk: 'ردیف اول ثبت شد. ردیف دوم در انتظار بررسی است. سریال ردیف سوم تکراری است.',
+    activate: '✓ گارانتی فعال شد. گواهی را در حساب کاربری ببین.',
+    service: 'درخواست تعمیر برای بررسی ثبت شد. پاسخ کارشناس را در حساب مشتری دنبال کن.'
+  };
+  let stage;
+  submit.disabled = false;
+  submit.addEventListener('click', () => {
+    if (stage === 'done') return renderForm();
+    if (stage === 'start' && ['activate','register','bulk'].includes(selector.value)) {
+      stage = 'otp';
+      outcome.textContent = 'رمز شش‌رقمی نمونه ۱۲۳۴۵۶';
+      submit.textContent = 'تأیید رمز نمونه';
+    } else {
+      stage = 'done';
+      outcome.textContent = outcomes[selector.value];
+      submit.textContent = 'شروع دوباره ↻';
+    }
+  });
   function renderForm() {
+    stage = 'start';
+    outcome.textContent = '';
     const [rows, action] = forms[selector.value];
     preview.querySelector('h3').textContent = selector.selectedOptions[0].textContent;
     fields.replaceChildren();
@@ -169,4 +196,27 @@
   selector.parentElement.hidden = false;
   selector.addEventListener('change', renderForm);
   renderForm();
+})();
+
+(() => {
+  const image = document.querySelector('#print-sheet');
+  const button = document.querySelector('#play-print');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  function sync() {
+    button.hidden = motion.matches;
+    if (motion.matches) image.src = 'assets/print-sheet.webp';
+  }
+  sync();
+  motion.addEventListener('change', sync);
+  button.addEventListener('click', () => {
+    image.src = 'assets/print-sheet.gif';
+  });
+  if ('IntersectionObserver' in window && !motion.matches) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      if (!motion.matches) button.click();
+    }, {threshold: .6});
+    observer.observe(image);
+  }
 })();

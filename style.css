@@ -212,3 +212,14 @@ body {font-size:16px}
 .appearance-heading h3 {font-size:1.2rem}
 .appearance-controls select {font-size:.95rem}
 .lookup-options button[aria-pressed=true] {border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);color:#075f50;background:#effaf5}
+.site-header .brand .wordmark,footer .brand .wordmark {width:clamp(110px,12vw,152px);height:auto;transform:none}
+.sample-submit {border:0;font:inherit;font-weight:750}
+.preview-outcome:not(:empty) {padding:14px;background:#e5f6ef;color:#064d42;border-radius:12px;margin-top:12px;animation:scene-show .35s ease-out}
+.print-story,.assistant-story {padding-block:clamp(38px,6vw,80px)}
+.print-story .lead+p {margin:16px 0;color:var(--muted)}
+.print-demo {margin:0;padding:18px;border-radius:28px;background:#e4f4ef}
+.print-demo img {width:100%;height:auto;border-radius:16px}
+.print-demo figcaption {display:flex;align-items:center;justify-content:space-between;font-size:.84rem;margin-top:12px}
+.print-demo button {border:1px solid #b1d9ce;border-radius:12px;background:white;color:#075844;padding:6px 14px}
+.feature img {transition:transform .3s ease-out}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.feature:hover img {transform:translateY(-4px) rotate(-6deg)}}
