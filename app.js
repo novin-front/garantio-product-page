@@ -220,3 +220,12 @@
     observer.observe(image);
   }
 })();
+
+const planFields = document.querySelector('.plan-fields');
+planFields.hidden = false;
+planFields.addEventListener('change', ({target}) => {
+  const view = document.getElementById(target.id + '-view');
+  view.textContent = target.value;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    view.animate([{opacity:0, transform:'translateY(5px)'}, {opacity:1, transform:'none'}], 320);
+});

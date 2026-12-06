@@ -223,3 +223,39 @@ body {font-size:16px}
 .print-demo button {border:1px solid #b1d9ce;border-radius:12px;background:white;color:#075844;padding:6px 14px}
 .feature img {transition:transform .3s ease-out}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.feature:hover img {transform:translateY(-4px) rotate(-6deg)}}
+
+.workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:clamp(24px,5vw,72px);padding:clamp(22px,4vw,58px);margin-block:40px;border-radius:32px;background:#e2f5ed;color:#093d46}
+.work-copy h2{font-size:clamp(28px,3vw,46px);line-height:1.55;text-wrap:balance}
+.work-copy p,.review-output p{line-height:2;margin-block:14px;color:inherit}
+.work-copy a,.work-copy summary{font-weight:750;cursor:pointer}
+.plan-lab,.claim-lab{min-width:0;background:#fff;padding:clamp(16px,2.3vw,34px);border-radius:23px;color:#093d46;box-shadow:0 24px 44px -26px #032f4260}
+.plan-fields:not([hidden]){display:flex;flex-wrap:wrap;gap:10px;margin-block:14px}
+.plan-fields label{flex:1 1 125px;font-size:13px;font-weight:bold}
+.plan-fields select,.review-output textarea{display:block;width:100%;font:inherit;color:inherit;background:white;border:1px solid #95b5b0;border-radius:10px;padding:9px 5px;margin-top:6px}
+.plan-ticket{background:repeating-radial-gradient(circle at 5% 5%,transparent 0 13px,#a3f4cf16 14px 15px),linear-gradient(110deg,#08755f,#093d46 80%);color:white;border-radius:18px;padding:20px;margin-block:16px}
+.plan-ticket header,.plan-ticket footer,.claim-lab header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.plan-ticket header img{background:white;border-radius:50%;padding:4px}
+.plan-ticket strong{display:inline-block;color:#a3f4cf;font-size:clamp(26px,3vw,38px);margin-inline-end:8px}
+.plan-ticket p,.plan-ticket footer{font-size:14px;color:white}
+.plan-ticket footer{border-top:1px dashed #a3f4cf88;padding-top:12px;margin-top:12px}
+.ai-lab{background:radial-gradient(at left top,#185568,#102839 70%);color:white}
+.ai-lab .work-copy h2,.ai-lab .work-copy details,.ai-lab summary{color:white;background:transparent}
+.ai-lab .work-copy em,.ai-lab .eyebrow{color:#a3f4cf}
+.claim-lab blockquote{margin:16px 0;padding:14px;background:#eff5f7;border-inline-start:3px solid #628699}
+.claim-lab fieldset{margin:0;padding:0;min-width:0;border:none}
+.claim-lab legend{font-size:14px;font-weight:bold;margin-bottom:8px}
+.claim-lab fieldset>label{display:inline-flex;align-items:center;gap:4px;font-size:13px;cursor:pointer;border-radius:11px;padding:7px;background:#eff5f7;margin-bottom:6px}
+.claim-lab input{accent-color:#08755f;width:auto;margin:0}
+.claim-lab label:has(:checked){background:#bdf5df}
+.review-output{padding:18px;background:#ebfaf4;border-radius:16px;margin:8px 0 12px;min-height:175px}
+.review-output p{margin-bottom:0;font-size:15px}
+.review-output textarea{resize:vertical}
+@supports selector(:has(*)){
+.review-output section{display:none}
+.claim-lab:has(input[value="1"]:checked) .review-output section:nth-child(1){display:block}
+.claim-lab:has(input[value="2"]:checked) .review-output section:nth-child(2){display:block}
+.claim-lab:has(input[value="3"]:checked) .review-output section:nth-child(3){display:block}
+.claim-lab:has(input[value="4"]:checked) .review-output section:nth-child(4){display:block}
+}
+@media(prefers-reduced-motion:no-preference){.review-output section{animation:reviewIn .35s ease-out}@keyframes reviewIn{from{opacity:0;transform:translateY(6px)}}}
+@media(max-width:850px){.workbench{grid-template-columns:minmax(0,1fr);padding:18px}}
