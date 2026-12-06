@@ -43,7 +43,7 @@
 })();
 (() => {
   const preview=document.querySelector('#appearance-preview');
-  let colorName='بنفش';
+  let colorName='سبز';
   const update=()=>{
     const radius=document.querySelector('#appearance-radius');const spacing=document.querySelector('#appearance-spacing');
     preview.style.setProperty('--demo-radius',radius.value+'px');preview.style.setProperty('--demo-spacing',spacing.value+'px');
@@ -132,4 +132,41 @@
     }, {threshold: 0.4});
     observer.observe(scene);
   }
+})();
+
+(() => {
+  const selector = document.querySelector('#form-kind');
+  const preview = document.querySelector('#appearance-preview');
+  const fields = preview.querySelector('.sample-fields');
+  const submit = fields.querySelector('.sample-submit');
+  const mobile = ['موبایل مالک', '09•• ••• ••••'];
+  const code = ['کد گارانتی یا سریال ثبت‌شده', 'DEMO-PHYSICAL-001'];
+  const registration = [mobile, ['نام خریدار', 'خریدار نمونه'], ['سریال دستگاه', 'DEMO-PHYSICAL-001']];
+  const forms = {
+    lookup: [[code, mobile], 'استعلام و بررسی گارانتی'],
+    register: [[...registration, ['نام محصول', 'هدفون بی‌سیم'], ['محل خرید', 'فروش حضوری']], 'تأیید موبایل و ادامهٔ ثبت'],
+    bulk: [[...registration, ['سریال دستگاه دوم', 'DEMO-PHYSICAL-002'], ['سریال دستگاه سوم', 'DEMO-PHYSICAL-003']], 'تأیید موبایل و ادامهٔ ثبت گروهی'],
+    activate: [[mobile, code], 'دریافت رمز یک‌بارمصرف']
+  };
+  function renderForm() {
+    const [rows, action] = forms[selector.value];
+    preview.querySelector('h3').textContent = selector.selectedOptions[0].textContent;
+    fields.replaceChildren();
+    for (const [label, value] of rows) {
+      const row = document.createElement('div');
+      const title = document.createElement('span');
+      title.textContent = label;
+      const sample = document.createElement('div');
+      sample.className = 'sample-input';
+      sample.dir = 'auto';
+      sample.textContent = value;
+      row.append(title, sample);
+      fields.append(row);
+    }
+    submit.textContent = action;
+    fields.append(submit);
+  }
+  selector.parentElement.hidden = false;
+  selector.addEventListener('change', renderForm);
+  renderForm();
 })();
