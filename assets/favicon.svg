@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Garantio">
+  <defs>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#528eff"/><stop offset="1" stop-color="#1642a5"/></linearGradient>
+    <linearGradient id="fold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c5edff"/><stop offset="1" stop-color="#78b8ff"/></linearGradient>
+  </defs>
+  <path d="M7 16a8 8 0 0 1 8-8h24l14 14v26a8 8 0 0 1-8 8H15a8 8 0 0 1-8-8z" fill="#14377c" transform="translate(2 2)"/>
+  <path d="M7 16a8 8 0 0 1 8-8h24l14 14v26a8 8 0 0 1-8 8H15a8 8 0 0 1-8-8z" fill="url(#card)"/>
+  <path d="M39 8v9a5 5 0 0 0 5 5h9z" fill="url(#fold)"/>
+  <path d="M35 25a12 12 0 1 0 6 13H31" fill="none" stroke="#fff" stroke-width="4.65" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m27 34 4 4 12-10" fill="none" stroke="#a8f4ec" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

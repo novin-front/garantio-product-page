@@ -1,0 +1,135 @@
+(() => {
+  'use strict';
+  let format = 'card';
+  const names = {card:'کارت',a4:'برگهٔ A4'};
+  const dialog = document.querySelector('#design-dialog');
+  let opener;
+  document.querySelectorAll('[data-format]').forEach(button=>button.addEventListener('click',()=>{
+    format=button.dataset.format;
+    document.querySelectorAll('[data-format]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    document.querySelector('.design-grid').dataset.format=format;
+    document.querySelectorAll('[data-design]').forEach(b=>{const img=b.querySelector('img');img.src=`assets/${format}-${b.dataset.design}-preview.webp`;img.alt=`${names[format]} گارانتی ${b.dataset.label}`;});
+  }));
+  document.querySelectorAll('[data-design]').forEach(button=>button.addEventListener('click',()=>{
+    opener=button;document.querySelector('#design-title').textContent=`${names[format]} ${button.dataset.label}`;
+    const img=document.querySelector('#design-full');img.src=button.querySelector('img').getAttribute('src');img.alt=button.querySelector('img').alt;
+    dialog.showModal();document.querySelector('#close-dialog').focus();
+  }));
+  document.querySelector('#close-dialog').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('close',()=>opener?.focus());
+  let kind='physical',step=0;
+  const copy={
+    physical:[['محصول شناسایی شد','آمادهٔ بررسی مالکیت','در مسیر واقعی، موبایل مالک و در صورت نیاز رمز خصوصی کارت بررسی می‌شود. اینجا اطلاعاتی از شما دریافت نمی‌کنیم.'],['پوشش فعال · نمونه','گواهی شما آماده است','در این سناریو پوشش پس از تأیید موبایل آغاز شده است. در افزونه، شروع خودکار یا توسط مشتری را قانون محصول تعیین می‌کند.'],['پرونده ثبت شد · نمونه','درخواست تعمیر در حال بررسی','مشتری مشکل را ثبت می‌کند؛ پاسخ پشتیبانی و هماهنگی ارسال کالا در پرونده می‌ماند. ثبت درخواست، تأیید نهایی خدمات نیست.']],
+    digital:[['سرویس شناسایی شد','پوشش خرید دیجیتال','برای این نمونه، گارانتی سرویس به سفارش و مالک متصل است. شناسه نمایشی جای کلید محرمانه لایسنس را نمی‌گیرد.'],['پوشش فعال · نمونه','شروع خودکار پس از تکمیل سفارش','پوشش دیجیتال با تکمیل سفارش آغاز می‌شود. گواهی از حساب مالک در دسترس است؛ این مسیر کلید نرم‌افزار صادر نمی‌کند.'],['درخواست پشتیبانی · نمونه','گفت‌وگو برای حل مشکل سرویس','شرح مشکل و پاسخ تیم خدمات در پرونده ثبت می‌شود. مسیر دیجیتال، ارسال فیزیکی کالا یا رهگیری پستی ندارد.']]
+  };
+  const render=()=>{
+    const data=copy[kind][step];
+    document.querySelector('#demo-badge').textContent=data[0];document.querySelector('#demo-heading').textContent=data[1];document.querySelector('#demo-description').textContent=data[2];
+    document.querySelector('#demo-title').textContent=kind==='physical'?'هدفون بی‌سیم · مدل نمونه':'سرویس دیجیتال · طرح نمونه';
+    document.querySelector('#demo-icon').src=`assets/icons/${kind==='physical'?'box':'document'}.svg`;
+    document.querySelector('#demo-serial').textContent=kind==='physical'?'DEMO-PHYSICAL-001':'DEMO-SERVICE-001';
+    document.querySelector('#demo-progress-label').textContent=`مرحلهٔ ${['۱','۲','۳'][step]} از ۳`;
+    document.querySelector('#demo-progress-bar').style.width=`${(step+1)/3*100}%`;
+    document.querySelector('#demo-next').textContent=['مرحلهٔ بعد: شروع پوشش ←','مرحلهٔ بعد: پیگیری خدمات ←','شروع دوبارهٔ نمونه ↻'][step];
+    document.querySelectorAll('[data-step]').forEach(li=>{if(Number(li.dataset.step)===step)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');});
+  };
+  document.querySelectorAll('[data-kind]').forEach(button=>button.addEventListener('click',()=>{kind=button.dataset.kind;step=0;document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));render();}));
+  document.querySelector('#demo-next').addEventListener('click',()=>{step=(step+1)%3;render();});
+  document.querySelector('#copy-code').addEventListener('click',async()=>{
+    const status=document.querySelector('#copy-status');
+    try{await navigator.clipboard.writeText('[garantio_lookup]');status.textContent='شورتکد کپی شد.';}
+    catch{status.textContent='کپی خودکار در این مرورگر مجاز نیست؛ کد بالا را انتخاب و کپی کنید.';const range=document.createRange();range.selectNodeContents(document.querySelector('.code-box code'));const selection=getSelection();selection.removeAllRanges();selection.addRange(range);}
+  });
+})();
+(() => {
+  const preview=document.querySelector('#appearance-preview');
+  let colorName='بنفش';
+  const update=()=>{
+    const radius=document.querySelector('#appearance-radius');const spacing=document.querySelector('#appearance-spacing');
+    preview.style.setProperty('--demo-radius',radius.value+'px');preview.style.setProperty('--demo-spacing',spacing.value+'px');
+    document.querySelector('#appearance-status').textContent=`${colorName} · گوشهٔ ${Number(radius.value).toLocaleString('fa-IR')} پیکسلی · فاصلهٔ ${spacing.value==='14'?'فشرده':'راحت'}`;
+  };
+  document.querySelectorAll('[data-color]').forEach(button=>button.addEventListener('click',()=>{
+    preview.style.setProperty('--demo-color',button.dataset.color);colorName=button.getAttribute('aria-label');
+    document.querySelectorAll('[data-color]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));update();
+  }));
+  document.querySelectorAll('.appearance-controls select').forEach(select=>select.addEventListener('change',update));
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  if(!motion.matches && 'IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('reveal');observer.unobserve(entry.target);}}),{threshold:.12});document.querySelectorAll('.section-head,.audience-grid article,.signature-card,.case,.toolbox,.renew,.setup-grid article').forEach(el=>observer.observe(el));}
+  document.querySelectorAll('[data-kind],#demo-next').forEach(button=>button.addEventListener('click',()=>{if(motion.matches)return;const box=document.querySelector('.demo-detail');box.classList.remove('changed');requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('changed')));}));
+})();
+
+(() => {
+  const formatDate = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+    year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Tehran'
+  });
+  const shiftedDate = days => {
+    const date = new Date();
+    date.setUTCDate(date.getUTCDate() + days);
+    return formatDate.format(date);
+  };
+  const samples = {
+    active: ['✓ فعال', 'هدفون بی‌سیم', -185, 180, 'برای دیدن گواهی یا ثبت درخواست خدمات، از حساب کاربری فروشگاه استفاده کن.'],
+    expired: ['◷ منقضی', 'هدفون بی‌سیم', -395, -30, 'برای اطلاع از امکان تمدید یا خدمات خارج از پوشش، با فروشگاه تماس بگیر.'],
+    missing: ['! بدون نتیجه', 'اطلاعات واردشده مطابقت ندارد.', null, null, 'سریال ثبت‌شده یا کد گارانتی را از روی کارت بررسی کن. در استعلام واقعی از موبایل ثبت‌شدهٔ مالک استفاده کن.']
+  };
+  const result = document.querySelector('#lookup-result');
+  const dates = result.querySelector('#lookup-dates');
+  const end = result.querySelector('[data-sample-expiry]');
+  const choices = document.querySelector('#lookup-options');
+  const buttons = [...choices.querySelectorAll('button')];
+
+  function showLookup(button) {
+    const state = button.dataset.lookup;
+    const [label, product, start, expiry, next] = samples[state];
+    buttons.forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
+    result.dataset.state = state;
+    result.querySelector('#lookup-status').textContent = label;
+    result.querySelector('#lookup-product').textContent = product;
+    result.querySelector('#lookup-serial').textContent = button.querySelector('bdi').textContent;
+    dates.hidden = expiry === null;
+    if (!dates.hidden) {
+      result.querySelector('#lookup-start').textContent = shiftedDate(start);
+      end.textContent = shiftedDate(expiry);
+    }
+    result.querySelector('#lookup-next').textContent = next;
+  }
+
+  buttons.forEach(button => button.addEventListener('click', () => {
+    showLookup(button);
+    result.classList.remove('lookup-changed');
+    void result.offsetWidth;
+    result.classList.add('lookup-changed');
+  }));
+  showLookup(buttons[0]);
+  document.querySelector('.scene-answer time').textContent = end.textContent;
+  choices.hidden = false;
+})();
+
+(() => {
+  const scene = document.querySelector('#warranty-scene');
+  const replay = document.querySelector('#scene-replay');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  function playScene() {
+    if (motion.matches) return;
+    scene.classList.remove('scene-playing');
+    void scene.offsetWidth;
+    scene.classList.add('scene-playing');
+  }
+  replay.addEventListener('click', playScene);
+  function updateMotion() {
+    replay.hidden = motion.matches;
+    if (motion.matches) scene.classList.remove('scene-playing');
+  }
+  motion.addEventListener('change', updateMotion);
+  updateMotion();
+
+  if (!motion.matches && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      playScene();
+    }, {threshold: 0.4});
+    observer.observe(scene);
+  }
+})();
