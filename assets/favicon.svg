@@ -1,11 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Garantio">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="نشان گارانتیو">
   <defs>
-    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#528eff"/><stop offset="1" stop-color="#1642a5"/></linearGradient>
-    <linearGradient id="fold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c5edff"/><stop offset="1" stop-color="#78b8ff"/></linearGradient>
+    <linearGradient id="ribbon" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#4266ef"/><stop offset="1" stop-color="#192b77"/></linearGradient>
+    <linearGradient id="seal" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#63eacb"/><stop offset="1" stop-color="#138a91"/></linearGradient>
   </defs>
-  <path d="M7 16a8 8 0 0 1 8-8h24l14 14v26a8 8 0 0 1-8 8H15a8 8 0 0 1-8-8z" fill="#14377c" transform="translate(2 2)"/>
-  <path d="M7 16a8 8 0 0 1 8-8h24l14 14v26a8 8 0 0 1-8 8H15a8 8 0 0 1-8-8z" fill="url(#card)"/>
-  <path d="M39 8v9a5 5 0 0 0 5 5h9z" fill="url(#fold)"/>
-  <path d="M35 25a12 12 0 1 0 6 13H31" fill="none" stroke="#fff" stroke-width="4.65" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="m27 34 4 4 12-10" fill="none" stroke="#a8f4ec" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path fill="url(#ribbon)" d="M37 9H24C12.4 9 4 17.4 4 29.1v1.8C4 43.1 12.9 52 24.7 52h4.8l9-10.2H24.7c-5.8 0-10-4.4-10-10.9v-1.8c0-5.8 3.8-9.9 9.3-9.9h4.1Z"/>
+  <path fill="url(#seal)" d="M45 10.1c8.9 2 15 9.3 15 19v1.8C60 43.1 51.1 52 39.3 52h-4.8l9.1-10.2c3.4-1.4 5.7-5.4 5.7-10.9v-1.8c0-4.5-2.7-7.9-6.7-9l-12.4 14H20.1l18.6-21.2a6.6 6.6 0 0 1 6.3-2.8Z"/>
 </svg>
