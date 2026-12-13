@@ -20,14 +20,19 @@
   let kind='physical',step=0;
   const copy={
     physical:[['محصول شناسایی شد','آمادهٔ بررسی مالکیت','در مسیر واقعی، موبایل مالک و در صورت نیاز رمز خصوصی کارت بررسی می‌شود. اینجا اطلاعاتی از شما دریافت نمی‌کنیم.'],['پوشش فعال · نمونه','گواهی شما آماده است','در این سناریو پوشش پس از تأیید موبایل آغاز شده است. در افزونه، شروع خودکار یا توسط مشتری را قانون محصول تعیین می‌کند.'],['پرونده ثبت شد · نمونه','درخواست تعمیر در حال بررسی','مشتری مشکل را ثبت می‌کند؛ پاسخ پشتیبانی و هماهنگی ارسال کالا در پرونده می‌ماند. ثبت درخواست، تأیید نهایی خدمات نیست.']],
+    offline:[
+      ['خرید حضوری · نمونه','ثبت دو دستگاه با سریال جدا','فروشنده برای دو دستگاه یک فاکتور صادر کرده است. مشتری هر دو سریال را در فرم گروهی ثبت و موبایلش را تأیید می‌کند.'],
+      ['پوشش فعال · نمونه','دستگاه اول ۱۸۰ روز و دستگاه دوم ۹۰ روز اعتبار دارد','کارشناس رسید را بررسی و ثبت هر دو دستگاه را تأیید کرده است. مشتری تاریخ پایان هر پوشش را جداگانه در حسابش می‌بیند.'],
+      ['تعمیر انجام شد · نمونه','تحویل دستگاه اول به مشتری','کارشناس نتیجهٔ تعمیر و کد رهگیری برگشت را در پرونده ثبت کرده است. پوشش دستگاه دوم همچنان فعال است.']
+    ],
     digital:[['سرویس شناسایی شد','پوشش خرید دیجیتال','برای این نمونه، گارانتی سرویس به سفارش و مالک متصل است. شناسه نمایشی جای کلید محرمانه لایسنس را نمی‌گیرد.'],['پوشش فعال · نمونه','شروع خودکار پس از تکمیل سفارش','پوشش دیجیتال با تکمیل سفارش آغاز می‌شود. گواهی از حساب مالک در دسترس است؛ این مسیر کلید نرم‌افزار صادر نمی‌کند.'],['درخواست پشتیبانی · نمونه','گفت‌وگو برای حل مشکل سرویس','شرح مشکل و پاسخ تیم خدمات در پرونده ثبت می‌شود. مسیر دیجیتال، ارسال فیزیکی کالا یا رهگیری پستی ندارد.']]
   };
   const render=()=>{
     const data=copy[kind][step];
     document.querySelector('#demo-badge').textContent=data[0];document.querySelector('#demo-heading').textContent=data[1];document.querySelector('#demo-description').textContent=data[2];
-    document.querySelector('#demo-title').textContent=kind==='physical'?'هدفون بی‌سیم · مدل نمونه':'سرویس دیجیتال · طرح نمونه';
-    document.querySelector('#demo-icon').src=`assets/icons/${kind==='physical'?'box':'document'}.svg`;
-    document.querySelector('#demo-serial').textContent=kind==='physical'?'DEMO-PHYSICAL-001':'DEMO-SERVICE-001';
+    document.querySelector('#demo-title').textContent={physical:'هدفون بی‌سیم · مدل نمونه', offline:'دو دستگاه · خرید حضوری', digital:'سرویس دیجیتال · طرح نمونه'}[kind];
+    document.querySelector('#demo-icon').src=`assets/icons/${kind==='digital'?'document':'box'}.svg`;
+    document.querySelector('#demo-serial').textContent={physical:'DEMO-PHYSICAL-001', offline:'DEMO-101 / DEMO-102', digital:'DEMO-SERVICE-001'}[kind];
     document.querySelector('#demo-progress-label').textContent=`مرحلهٔ ${['۱','۲','۳'][step]} از ۳`;
     document.querySelector('#demo-progress-bar').style.width=`${(step+1)/3*100}%`;
     document.querySelector('#demo-next').textContent=['مرحلهٔ بعد: شروع پوشش ←','مرحلهٔ بعد: پیگیری خدمات ←','شروع دوبارهٔ نمونه ↻'][step];
@@ -162,6 +167,18 @@
   let stage;
   submit.disabled = false;
   submit.addEventListener('click', () => {
+    if (selector.value==='service' && stage!=='done') {
+      const timeline=[
+        ['درخواست تعمیر نمونه ثبت شد. کارشناس دریافت دستگاه را تأیید کرده است.','مشاهدهٔ رهگیری رفت'],
+        ['ارسال مشتری · کد نمونه IN-204 · دریافت در مرکز خدمات','مشاهدهٔ پاسخ کارشناس'],
+        ['کارشناس تعویض را تأیید کرد. دستگاه جایگزین با حفظ پایان اعتبار قبلی آماده شد.','مشاهدهٔ رهگیری برگشت'],
+        ['ارسال فروشگاه · کد نمونه OUT-305 · تحویل به مشتری و بسته شدن پرونده','شروع دوباره ↻']
+      ];
+      const pos=stage==='start'?0:Number(stage);
+      outcome.textContent=timeline[pos][0];submit.textContent=timeline[pos][1];
+      stage=pos===timeline.length-1?'done':pos+1;
+      return;
+    }
     if (stage === 'done') return renderForm();
     if (stage === 'start' && ['activate','register','bulk'].includes(selector.value)) {
       stage = 'otp';

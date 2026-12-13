@@ -259,3 +259,16 @@ body {font-size:16px}
 }
 @media(prefers-reduced-motion:no-preference){.review-output section{animation:reviewIn .35s ease-out}@keyframes reviewIn{from{opacity:0;transform:translateY(6px)}}}
 @media(max-width:850px){.workbench{grid-template-columns:minmax(0,1fr);padding:18px}}
+
+/* The jade and warm-paper palette also appears on the marketplace covers. */
+:root {--paper:#f5faf2;--ink:#163f38;--muted:#49645b;--blue:#09664f;--line:#c8dfcf;--soft:#e1f3e7}
+.warranty-scene {
+  background:repeating-radial-gradient(ellipse at -12% 112%,transparent 0 17px,#407a5914 18px 19px),linear-gradient(135deg,#e1f4de,#9ad9c4 62%,#68b7a3);
+  border-color:#9fcbb6;
+}
+.button.primary,.button.dark {background:#174d46;color:#fff9e9}
+.workbench,.lookup-band {background-color:#e1f3e7}
+.service-band,.ai-lab {background:linear-gradient(130deg,#286d5c,#163f38);color:#fff9e9}
+.service-band em,.ai-lab .work-copy em {color:#fada96}
+.signature-card:nth-child(n) .signature-art {background:radial-gradient(ellipse at 50% 70%,#fff5d8,#d9eee0)}
+.signature-card,.plan-lab,.claim-lab {border-color:#bbd7c6}
