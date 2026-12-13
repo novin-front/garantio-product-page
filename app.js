@@ -19,7 +19,7 @@
   dialog.addEventListener('close',()=>opener?.focus());
   let kind='physical',step=0;
   const copy={
-    physical:[['محصول شناسایی شد','آمادهٔ بررسی مالکیت','در مسیر واقعی، موبایل مالک و در صورت نیاز رمز خصوصی کارت بررسی می‌شود. اینجا اطلاعاتی از شما دریافت نمی‌کنیم.'],['پوشش فعال · نمونه','گواهی شما آماده است','در این سناریو پوشش پس از تأیید موبایل آغاز شده است. در افزونه، شروع خودکار یا توسط مشتری را قانون محصول تعیین می‌کند.'],['پرونده ثبت شد · نمونه','درخواست تعمیر در حال بررسی','مشتری مشکل را ثبت می‌کند؛ پاسخ پشتیبانی و هماهنگی ارسال کالا در پرونده می‌ماند. ثبت درخواست، تأیید نهایی خدمات نیست.']],
+    physical:[['محصول شناسایی شد','آمادهٔ بررسی مالکیت','در مسیر واقعی، موبایل مالک و در صورت نیاز رمز خصوصی کارت بررسی می‌شود. اینجا اطلاعاتی از شما دریافت نمی‌کنیم.'],['پوشش فعال · نمونه','گواهی شما آماده است','در این سناریو پوشش پس از تأیید موبایل آغاز شده است. در افزونه، شروع خودکار یا توسط مشتری را قانون محصول تعیین می‌کند.'],['تعویض انجام شد · نمونه','تحویل دستگاه جایگزین','کارشناس درخواست را تأیید می‌کند، سریال تازه را ثبت می‌کند و تحویل را تأیید می‌کند. سریال قبلی در تاریخچهٔ پرونده می‌ماند.']],
     offline:[
       ['خرید حضوری · نمونه','ثبت دو دستگاه با سریال جدا','فروشنده برای دو دستگاه یک فاکتور صادر کرده است. مشتری هر دو سریال را در فرم گروهی ثبت و موبایلش را تأیید می‌کند.'],
       ['پوشش فعال · نمونه','دستگاه اول ۱۸۰ روز و دستگاه دوم ۹۰ روز اعتبار دارد','کارشناس رسید را بررسی و ثبت هر دو دستگاه را تأیید کرده است. مشتری تاریخ پایان هر پوشش را جداگانه در حسابش می‌بیند.'],
@@ -27,15 +27,61 @@
     ],
     digital:[['سرویس شناسایی شد','پوشش خرید دیجیتال','برای این نمونه، گارانتی سرویس به سفارش و مالک متصل است. شناسه نمایشی جای کلید محرمانه لایسنس را نمی‌گیرد.'],['پوشش فعال · نمونه','شروع خودکار پس از تکمیل سفارش','پوشش دیجیتال با تکمیل سفارش آغاز می‌شود. گواهی از حساب مالک در دسترس است؛ این مسیر کلید نرم‌افزار صادر نمی‌کند.'],['درخواست پشتیبانی · نمونه','گفت‌وگو برای حل مشکل سرویس','شرح مشکل و پاسخ تیم خدمات در پرونده ثبت می‌شود. مسیر دیجیتال، ارسال فیزیکی کالا یا رهگیری پستی ندارد.']]
   };
+  const english = {
+    physical: [
+      ['Product identified','Verify ownership','The customer verifies their mobile number and, when required, the private code on the warranty card.'],
+      ['Coverage active','Certificate ready','Coverage starts after verification in this example. The product policy can also start it automatically.'],
+      ['Replacement delivered','Follow the replacement','Support approves the request, records the new serial and confirms delivery. The original serial remains in the case history.']
+    ],
+    offline: [
+      ['In-store purchase','Register two devices','The customer enters both serials from the same receipt and verifies their mobile number.'],
+      ['Coverage active','180 days left on one device, 90 on the other','Staff approve the receipt. Each device has its own expiry date in the customer account.'],
+      ['Repair complete','First device delivered','The technician records the repair and return tracking number. The second device keeps its coverage.']
+    ],
+    digital: [
+      ['Service identified','Digital purchase coverage','The warranty belongs to the order and its owner. The sample ID is separate from the private licence key.'],
+      ['Coverage active','Coverage starts when the order is completed','The owner can access the certificate in their account. This workflow does not issue software keys.'],
+      ['Support requested','Resolve the service issue','The customer reports an error and support replies in the case. Digital cases have no physical shipment.']
+    ]
+  };
+  const demo = document.querySelector('#experience');
+  let language = 'fa';
+  const labels = [
+    ['.eyebrow','A preview with sample data'], ['h2','What happens after purchase?'],
+    ['.section-head > p','Choose a product to follow its journey. This demo sends no messages or requests.'],
+    ['[data-kind=physical]','Physical product'], ['[data-kind=offline]','In-store purchase'], ['[data-kind=digital]','Digital service'],
+    ['[data-step="0"] h3','Identify the product'], ['[data-step="0"] p','Each unit has its own serial number and terms.'],
+    ['[data-step="1"] h3','Start coverage'], ['[data-step="1"] p','Coverage follows the purchased policy and ownership checks.'],
+    ['[data-step="2"] h3','Track service'], ['[data-step="2"] p','Read the issue, staff reply and latest status in one case.'],
+    ['.window-top span','Customer account · simulation'], ['.micro','Sample data, independent of the store and SMS provider.']
+  ].map(([selector,en]) => { const node=demo.querySelector(selector); return {node,en,fa:node.innerHTML}; });
+  const switcher = demo.querySelector('#demo-languages');
+  switcher.hidden = false;
+  switcher.addEventListener('click', event => {
+    const button=event.target.closest('[data-language]');
+    if (!button) return;
+    language=button.dataset.language;
+    demo.lang=language;
+    demo.dir=language==='en'?'ltr':'rtl';
+    for (const label of labels) {
+      if(language==='en') label.node.textContent=label.en;
+      else label.node.innerHTML=label.fa;
+    }
+    demo.querySelector('[aria-label][role=group]').setAttribute('aria-label',language==='en'?'Sample product type':'نوع محصول نمونه');
+    demo.querySelectorAll('[data-step] b').forEach((node,i)=>node.textContent=new Intl.NumberFormat(language,{minimumIntegerDigits:2}).format(i+1));
+    switcher.querySelectorAll('button').forEach(node=>node.setAttribute('aria-pressed',String(node===button)));
+    render();
+  });
   const render=()=>{
-    const data=copy[kind][step];
+    const en=language==='en';
+    const data=(en?english:copy)[kind][step];
     document.querySelector('#demo-badge').textContent=data[0];document.querySelector('#demo-heading').textContent=data[1];document.querySelector('#demo-description').textContent=data[2];
-    document.querySelector('#demo-title').textContent={physical:'هدفون بی‌سیم · مدل نمونه', offline:'دو دستگاه · خرید حضوری', digital:'سرویس دیجیتال · طرح نمونه'}[kind];
+    document.querySelector('#demo-title').textContent=en?{physical:'Wireless headphones',offline:'Two devices · in-store purchase',digital:'Digital service plan'}[kind]:{physical:'هدفون بی‌سیم · مدل نمونه', offline:'دو دستگاه · خرید حضوری', digital:'سرویس دیجیتال · طرح نمونه'}[kind];
     document.querySelector('#demo-icon').src=`assets/icons/${kind==='digital'?'document':'box'}.svg`;
     document.querySelector('#demo-serial').textContent={physical:'DEMO-PHYSICAL-001', offline:'DEMO-101 / DEMO-102', digital:'DEMO-SERVICE-001'}[kind];
-    document.querySelector('#demo-progress-label').textContent=`مرحلهٔ ${['۱','۲','۳'][step]} از ۳`;
+    document.querySelector('#demo-progress-label').textContent=en?`Step ${step+1} of 3`:`مرحلهٔ ${['۱','۲','۳'][step]} از ۳`;
     document.querySelector('#demo-progress-bar').style.width=`${(step+1)/3*100}%`;
-    document.querySelector('#demo-next').textContent=['مرحلهٔ بعد: شروع پوشش ←','مرحلهٔ بعد: پیگیری خدمات ←','شروع دوبارهٔ نمونه ↻'][step];
+    document.querySelector('#demo-next').textContent=en?['Next: start coverage →','Next: track service →','Restart demo ↻'][step]:['مرحلهٔ بعد: شروع پوشش ←','مرحلهٔ بعد: پیگیری خدمات ←','شروع دوبارهٔ نمونه ↻'][step];
     document.querySelectorAll('[data-step]').forEach(li=>{if(Number(li.dataset.step)===step)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');});
   };
   document.querySelectorAll('[data-kind]').forEach(button=>button.addEventListener('click',()=>{kind=button.dataset.kind;step=0;document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));render();}));
