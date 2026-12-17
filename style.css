@@ -319,3 +319,8 @@ body {font-size:16px}
   .hero .actions {flex-direction:row;flex-wrap:wrap}
   .hero .actions .button {width:auto;min-width:0}
 }
+
+#tour-dialog {background:#f7fcf8;padding:clamp(12px, 2vw, 24px)}
+#tour-dialog video {display:block;width:100%;aspect-ratio:16/9;max-height:68dvh;background:#063c37;border-radius:12px}
+#tour-dialog::backdrop {background:#032c26cc}
+#tour-dialog .dialog-head h2 {font-size:clamp(1rem, 3vw, 1.4rem)}

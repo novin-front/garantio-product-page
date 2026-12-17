@@ -300,14 +300,18 @@ planFields.addEventListener('change', ({target}) => {
   const action = document.querySelector('.hero-copy .primary');
   const caption = scene.querySelector('.scene-footer span');
   const status = scene.querySelector('.journey-status');
+  const title = document.querySelector('.hero-copy h1 span');
+  const emphasis = document.querySelector('.hero-copy h1 em');
   const journeys = {
     home: {
+      headline: [title.textContent, emphasis.textContent],
       text: description.textContent,
       label: action.textContent,
       target: action.hash,
       caption: caption.textContent,
     },
     issue: {
+      headline: ['برای هر کالا،', 'یک کد گارانتی'],
       text: 'شرایط هر کالا را یک‌بار تعیین کن تا برای هر واحد سفارش واجد شرایط، کد جداگانه صادر شود. طرح کارت و گواهی را هم خودت انتخاب کن.',
       label: 'یک گارانتی بساز ←',
       target: '#builder',
@@ -315,6 +319,7 @@ planFields.addEventListener('change', ({target}) => {
       result: '۲ هدفون در یک سفارش، ۲ کد گارانتی',
     },
     service: {
+      headline: ['هر درخواست،', 'یک پرونده روشن'],
       text: 'مشتری از حسابش درخواست تعمیر یا تعویض می‌فرستد. تو سابقهٔ همان دستگاه را می‌بینی و پاسخ را در پرونده ثبت می‌کنی.',
       label: 'مشاهدهٔ پرونده نمونه ←',
       target: '#services',
@@ -337,9 +342,32 @@ planFields.addEventListener('change', ({target}) => {
     status.hidden = key === 'home';
     status.textContent = journey.result || '';
     caption.textContent = journey.caption;
+    [title.textContent, emphasis.textContent] = journey.headline;
     description.textContent = journey.text;
     action.href = journey.target;
     action.textContent = journey.label;
     scene.classList.remove('scene-playing');
+  });
+})();
+
+(() => {
+  const tour = document.querySelector('#tour-dialog');
+  if (!tour.showModal) return;
+  const trigger = document.querySelector('.hero a[href="#tour"]');
+  const player = document.querySelector('.walkthrough video');
+  const heading = document.querySelector('#tour');
+  trigger.setAttribute('aria-haspopup', 'dialog');
+  trigger.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    tour.append(player);
+    tour.showModal();
+    player.play().catch(() => player.focus());
+  });
+  tour.querySelector('button').addEventListener('click', () => tour.close());
+  tour.addEventListener('close', () => {
+    player.pause();
+    heading.after(player);
+    trigger.focus({preventScroll: true});
   });
 })();
