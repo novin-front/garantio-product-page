@@ -292,3 +292,54 @@ planFields.addEventListener('change', ({target}) => {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
     view.animate([{opacity:0, transform:'translateY(5px)'}, {opacity:1, transform:'none'}], 320);
 });
+
+(() => {
+  const picker = document.querySelector('.journey-picker');
+  const scene = document.querySelector('#warranty-scene');
+  const description = document.querySelector('.hero-copy .lead');
+  const action = document.querySelector('.hero-copy .primary');
+  const caption = scene.querySelector('.scene-footer span');
+  const status = scene.querySelector('.journey-status');
+  const journeys = {
+    home: {
+      text: description.textContent,
+      label: action.textContent,
+      target: action.hash,
+      caption: caption.textContent,
+    },
+    issue: {
+      text: 'شرایط هر کالا را یک‌بار تعیین کن تا برای هر واحد سفارش واجد شرایط، کد جداگانه صادر شود. طرح کارت و گواهی را هم خودت انتخاب کن.',
+      label: 'یک گارانتی بساز ←',
+      target: '#builder',
+      caption: 'نمونهٔ صدور',
+      result: '۲ هدفون در یک سفارش، ۲ کد گارانتی',
+    },
+    service: {
+      text: 'مشتری از حسابش درخواست تعمیر یا تعویض می‌فرستد. تو سابقهٔ همان دستگاه را می‌بینی و پاسخ را در پرونده ثبت می‌کنی.',
+      label: 'مشاهدهٔ پرونده نمونه ←',
+      target: '#services',
+      caption: 'نمونهٔ خدمات',
+      result: 'درخواست تعمیر هدفون در حال بررسی است',
+    },
+  };
+  picker.hidden = false;
+  picker.addEventListener('click', event => {
+    const button = event.target.closest('[data-journey]');
+    if (!button || button.getAttribute('aria-pressed') === 'true') return;
+    const key = button.dataset.journey;
+    const journey = journeys[key];
+    for (const option of picker.children) {
+      option.setAttribute('aria-pressed', String(option === button));
+    }
+    scene.dataset.journey = key;
+    scene.querySelector('.scene-mascot').src = 'assets/journey-' + key + '.webp';
+    scene.querySelector('.scene-result').hidden = key !== 'home';
+    status.hidden = key === 'home';
+    status.textContent = journey.result || '';
+    caption.textContent = journey.caption;
+    description.textContent = journey.text;
+    action.href = journey.target;
+    action.textContent = journey.label;
+    scene.classList.remove('scene-playing');
+  });
+})();

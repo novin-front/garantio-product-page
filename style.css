@@ -272,3 +272,50 @@ body {font-size:16px}
 .service-band em,.ai-lab .work-copy em {color:#fada96}
 .signature-card:nth-child(n) .signature-art {background:radial-gradient(ellipse at 50% 70%,#fff5d8,#d9eee0)}
 .signature-card,.plan-lab,.claim-lab {border-color:#bbd7c6}
+
+.walkthrough {max-width: 960px; margin-block: 5rem}
+.walkthrough h2 {margin-block: 2em 1em; font-size: clamp(1.35rem, 3vw, 2.3rem)}
+.walkthrough video {display:block; width:100%; aspect-ratio:16/9; background:#063c37; border-radius:16px}
+.walkthrough p {line-height:2; margin-block:1rem}
+.walkthrough table {border-collapse:collapse; width:100%; text-align:right; line-height:1.9}
+.walkthrough :is(th,td) {padding:clamp(6px,1.5vw,20px); border-bottom:1px solid var(--line)}
+.walkthrough tr > :last-child {background:#e2f6ee; color:#10463c}
+@media(max-width:600px) {
+    .walkthrough table {font-size: .81rem}
+    .site-header [data-buy] {white-space:nowrap}
+}
+
+/* Product journeys */
+.hero {grid-template-columns: 1fr 1.08fr; padding-block:clamp(28px,4vw,60px); align-items:center}
+.hero h1 {font-size:clamp(1.9rem,11cqw,4rem);line-height:1.35;margin-block:14px 20px}
+.hero .lead {font-size:clamp(1rem,3.55cqw,1.18rem);line-height:2;color:#33544f;min-height:6em;margin-top:16px}
+.hero .actions {margin-top:20px;gap:12px}
+.hero .button {font-size:1rem}
+.hero .primary {background:#075747;color:white}
+.hero .secondary {background:transparent;border:1px solid #87b6a4;color:#104b40}
+.hero .secondary span {font-size:.8em}
+.journey-picker:not([hidden]) {display:flex;gap:4px;padding:4px;background:#dcefe5;width:fit-content;border-radius:32px}
+.journey-picker button {font:700 1rem Vazir,sans-serif;color:#215448;padding:9px 22px;background:transparent;border:0;border-radius:26px;cursor:pointer}
+.journey-picker button[aria-pressed=true] {background:#fff;color:#064837;box-shadow:0 2px 6px #0749361a}
+.journey-picker button:focus-visible {outline:3px solid #176a59;outline-offset:2px}
+.hero .warranty-scene {aspect-ratio:1.1;box-shadow:none;background:#d4fcf0;border:0}
+.hero .scene-set {inset:0}
+.hero .scene-mascot {object-fit:cover;object-position:center bottom;filter:none}
+.hero .scene-result {top:6%;right:4%;width:30%;line-height:1.6;box-shadow:0 6px 24px #063e3514}
+.hero .scene-entry bdi {font-size:2.1cqw}
+.hero .scene-footer {bottom:3%;left:4%;right:4%;color:#053f35}
+.hero .scene-footer span,.hero .scene-footer button {background:#fffffff2;color:#074a3c;border:0;padding:4px 12px;border-radius:24px;font-weight:700}
+.journey-status {position:absolute;top:7%;right:5%;width:37%;background:#fffffff2;border-radius:16px;padding:2.6cqw;font-size:3.2cqw;line-height:1.8;color:#084639;font-weight:800}
+[data-journey=service] .journey-status {right:auto;left:5%}
+@media (max-width:850px) {
+  .hero {grid-template-columns:1fr;max-width:600px;gap:24px}
+  .hero .lead {min-height:0}
+  .hero .actions {gap:8px}
+  .hero .button {font-size:.87rem;padding:10px 14px}
+  .journey-picker button {font-size:.92rem;padding:8px 18px}
+}
+@media (max-width:420px) {
+  .hero .button {font-size:.78rem;padding:10px}
+  .hero .actions {flex-direction:row;flex-wrap:wrap}
+  .hero .actions .button {width:auto;min-width:0}
+}
