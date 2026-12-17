@@ -294,6 +294,9 @@ planFields.addEventListener('change', ({target}) => {
 });
 
 (() => {
+  document.querySelector('#offline-example').addEventListener('click', () => {
+    document.querySelector('[data-kind="offline"]').click();
+  });
   const picker = document.querySelector('.journey-picker');
   const scene = document.querySelector('#warranty-scene');
   const description = document.querySelector('.hero-copy .lead');

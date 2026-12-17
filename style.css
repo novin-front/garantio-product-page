@@ -324,3 +324,39 @@ body {font-size:16px}
 #tour-dialog video {display:block;width:100%;aspect-ratio:16/9;max-height:68dvh;background:#063c37;border-radius:12px}
 #tour-dialog::backdrop {background:#032c26cc}
 #tour-dialog .dialog-head h2 {font-size:clamp(1rem, 3vw, 1.4rem)}
+
+/* Buyer journeys */
+body {background:#fafbf6}
+.hero {padding-block:clamp(28px,3vw,48px)}
+.hero h1 {font-size:clamp(1.7rem,10.6cqw,3.8rem)}
+.hero .warranty-scene {aspect-ratio:1.13;border-radius:28px}
+.hero .scene-mascot {object-position:center 55%}
+.hero .scene-result {top:5%;right:4%;width:32%;padding:2cqw}
+.hero .scene-result[hidden],.journey-status[hidden] {display:none}
+.hero .scene-answer {color:#093d36}
+.hero .scene-entry,.hero .scene-entry bdi,.hero .scene-answer small {color:#2c5348}
+.hero .scene-footer button {cursor:pointer}
+.hero .actions .primary {background:#075548;box-shadow:none}
+.hero .actions .secondary {color:#153e34;background:#ffdd91;border-color:#ffdd91}
+.hero .actions .secondary:hover {background:#ffcf64}
+.audience {padding:26px 0 32px}
+.audience h2 {text-align:right;font-size:clamp(1.55rem,2.4vw,2.25rem)}
+.audience-grid {gap:0;overflow:hidden;border-radius:24px;background:#073f38}
+.audience-grid article {background:transparent;border:0;border-radius:0;color:white}
+.audience-grid article+article {border-inline-start:1px solid #ffffff36}
+.audience-copy {padding:clamp(22px,2.2vw,36px)}
+.audience-copy h3 {font-size:clamp(1.1rem,1.55vw,1.4rem);color:white;line-height:1.65}
+.audience-copy p {color:#d2e8de;font-size:1rem;line-height:2;margin:10px 0 16px}
+.audience-copy p:first-child {color:#ffdc94;font-size:.92rem;margin-bottom:8px}
+.audience-copy a {font-size:.96rem;color:#a6f3d9}
+.tour-text summary {cursor:pointer;font-weight:800}
+.tour-text b {display:block}
+@media(max-width:850px) {
+  .audience-grid {grid-template-columns:1fr}
+  .audience-grid article+article {border-inline-start:0;border-top:1px solid #ffffff36}
+  .site-header nav {flex-wrap:wrap}
+}
+@media(max-width:420px) {
+  .site-header nav {font-size:.68rem;gap:6px}
+  .hero .actions .button {font-size:.76rem;padding:9px}
+}
