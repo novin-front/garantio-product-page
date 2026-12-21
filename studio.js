@@ -1,0 +1,267 @@
+(() => {
+  const $ = id => document.getElementById(id);
+  const forms = [...$('editor').querySelectorAll('form')];
+  const titles = ['گارانتی‌ساز','طراحی سند','صدور','فعال‌سازی','درخواست','پشتیبانی','تعمیرگاه','تحویل','تمدید','گزارش'];
+  const icons = ['builder','certificate','serial','lookup','account','case','exchange','sms','renewal','data'];
+  const themes = {
+    emerald:['زمردی','#004e40'], gold:['طلایی','#80551e'], burgundy:['زرشکی','#812543'],
+    pearl:['صدفی','#52637d'], copper:['مسی','#92472a'], onyx:['مشکی','#232635']
+  };
+  const n = value => Number(value).toLocaleString('fa');
+  const field = (i,key) => forms[i].elements.namedItem(key);
+  const data = i => Object.fromEntries(new FormData(forms[i]));
+  const text = (id,value) => $(id).textContent=value;
+  let page=0, seq=2486, selected, issued, verified;
+  function draft() {
+    return {...data(0),...data(1),...data(2),styles:{...selected}};
+  }
+  function newRecord() {
+    const d=draft();
+    return {...d,code:'GT-'+seq,active:d.start==='هنگام صدور',stage:0,months:0,stock:8,log:[d.source+' · '+d.customer]};
+  }
+  function reset(){
+    forms.forEach(form=>form.reset());
+    selected={card:'emerald',a4:'pearl'};
+    sync();
+    issued=newRecord();
+    issued.active=true;
+    issued.log.push('گارانتی نمونه فعال شد');
+    verified=false;
+    go(0,false);
+  }
+  const tabs=titles.map((title,i)=>{
+    const button=document.createElement('button');
+    button.innerHTML='<img alt="" width="32" height="30" src="assets/icons/feature-'+icons[i]+'.webp">'+title;
+    button.onclick=()=>go(i);
+    $('toolsNav').append(button);
+    return button;
+  });
+  function go(i,focus=true){
+    page=i;
+    forms.forEach((f,j)=>{f.hidden=i!==j;tabs[j].setAttribute('aria-pressed',String(i===j));});
+    $('notice').hidden=true;
+    if(i===3){
+      verified=false;
+      field(3,'code').value=issued.code;
+      field(3,'buyer').value=issued.customer;
+    }
+    if(i===1) drawThemes();
+    render();
+    if(focus){
+      $('editor').focus({preventScroll:true});
+      $('studio').querySelector('.desk').scrollIntoView({block:'start'});
+    }
+  }
+  function drawThemes(){
+    const fmt=data(1).format;
+    $('swatches').replaceChildren();
+    for(const [key,[label]] of Object.entries(themes)){
+      const button=document.createElement('button');
+      button.type='button';
+      button.innerHTML='<img alt="" src="assets/'+fmt+'-'+key+'-preview.webp">'+label;
+      button.setAttribute('aria-pressed',String(selected[fmt]===key));
+      button.onclick=()=>{
+        selected[fmt]=key;
+        for(const b of $('swatches').children)b.setAttribute('aria-pressed',String(b===button));
+        render();
+      };
+      $('swatches').append(button);
+    }
+  }
+  function toggleField(input,hidden){
+    input.disabled=hidden;
+    input.parentElement.hidden=hidden;
+  }
+  function sync(){
+    toggleField(field(0,'price'),!field(0,'sale').selectedIndex);
+    toggleField(field(6,'replacement'),field(6,'decision').selectedIndex!==1);
+    toggleField(field(6,'part'),field(6,'decision').selectedIndex!==0);
+  }
+  function render(){
+    $('readyCase').hidden=!(page>=5 && page<=7 && issued.active && issued.stage<page-4);
+    if(page===9){
+      const option=field(9,'check').selectedIndex;
+      text('checkResult',['در این نمونه خطای بازی وجود ندارد.','اجرای صف در سرور را بررسی کن تا ایمیل‌های یادآوری ارسال شوند.','وضعیت سفارش و شرایط کالا را بررسی کن و بعد از رفع خطا، صدور را بازیابی کن.'][option]);
+      $('fixSample').hidden=!option;
+    }
+    const editing=page<3;
+    const d=editing?draft():issued;
+    const [label,color]=themes[d.styles[d.format]];
+    const card=$('paper');
+    card.style.setProperty('--tone',color);
+    card.style.textAlign=d.align;
+    card.style.setProperty('--copySize',d.size+'px');
+    card.querySelector('.artBand').style.backgroundImage='url("assets/'+d.format+'-'+d.styles[d.format]+'-preview.webp")';
+    card.classList.toggle('sheet',d.format==='a4');
+    text('previewLabel',(editing?'پیش‌نمایش زنده':'سند صادرشده')+' · '+label+' · نمونهٔ آموزشی');
+    text('brandName',d.brand);
+    text('itemName',d.product);
+    text('duration',n(d.term)+' '+d.unit+' ضمانت'+(d.months?' + '+n(d.months)+' ماه تمدید':''));
+    text('coverage','پوشش: '+d.cover);
+    text('exceptions','استثنا: '+(d.exclude||'ندارد'));
+    text('noteText',d.note);
+    text('serialNo',d.serial);
+    text('certNo',editing?'DEMO':d.code);
+    $('facts').replaceChildren();
+    function line(key,value){
+      const row=document.createElement('div');
+      const b=document.createElement('b');
+      b.textContent=key+'　';
+      row.append(b,value);
+      $('facts').append(row);
+    }
+    line('هزینهٔ گارانتی',d.price?n(d.price)+' تومان':'رایگان');
+    line('شروع',d.start);
+    if(editing) line('طرح‌ها','کارت '+themes[d.styles.card][0]+' · برگهٔ '+themes[d.styles.a4][0]);
+    else {
+      line('وضعیت',d.active?'فعال':'در انتظار فعال‌سازی');
+      line('خدمات',['بدون درخواست','منتظر پاسخ','ارجاع به مرکز','آمادهٔ تحویل','بسته شد'][d.stage]);
+      if(d.stage)line('پروندهٔ ۳۱۹',d.kind+' · '+d.problem);
+      if(page===6||page===9)line('موجودی نمونهٔ قطعات',n(d.stock)+' عدد');
+      if(page===9)line('عملیات',n(d.log.length)+' رویداد · '+n(d.months)+' ماه تمدید');
+    }
+    $('events').replaceChildren();
+    if(!editing) for(const entry of d.log){
+      const li=document.createElement('li');
+      li.textContent=entry;
+      $('events').append(li);
+    }
+    $('activate').hidden=!verified||issued.active;
+    $('openClaim').hidden=!verified||!issued.active;
+    if(!editing && page===4 && data(4).photo==='عکس نمونهٔ دستگاه'){
+      const photo=document.createElement('img');
+      photo.src='assets/notebook.svg';photo.alt='عکس تمرینی';photo.width=130;
+      $('facts').append(photo);
+    }
+  }
+  function notify(message){
+    text('notice',message);
+    $('notice').hidden=false;
+  }
+  function validDraft(){
+    for(let i=0;i<3;i++){
+      if(!forms[i].checkValidity()){go(i);forms[i].reportValidity();return false;}
+      for(const field of forms[i].querySelectorAll('input[required]:enabled')){
+        if(!field.value.trim()){go(i);field.focus();notify('این فیلد را کامل کن.');return false;}
+      }
+    }
+    return true;
+  }
+  function need(stage){
+    if(!issued.active){go(3);notify('اول کد را بررسی و گارانتی را فعال کن.');return true;}
+    if(issued.stage!==stage){
+      go([4,5,6,7,9][issued.stage]);
+      notify(issued.stage===4?'پرونده بسته شده است. برای تمرین جدید، سند تازه صادر کن.':'از این مرحلهٔ پرونده ادامه بده.');
+      return true;
+    }
+    return false;
+  }
+  const submit=[
+    ()=>go(1),()=>go(2),
+    ()=>{
+      if(!validDraft())return;
+      seq++; issued=newRecord();
+      forms.slice(4).forEach(f=>f.reset());sync();
+      go(3);notify('کد '+issued.code+' صادر شد. موبایل و کد را بررسی کن.');
+    },
+    ()=>{
+      verified=data(3).code.trim().toUpperCase()===issued.code && data(3).buyer===issued.customer;
+      render();
+      notify(!verified?'کد و موبایل مطابقت ندارند.':issued.active?'گارانتی فعال است.':'کد معتبر است. فعال‌سازی را بزن.');
+    },
+    ()=>{
+      if(need(0))return;
+      const d=data(4);
+      if(!d.problem.trim())return notify('مشکل را توضیح بده.');
+      Object.assign(issued,d,{stage:1});
+      issued.log.push('ثبت درخواست ۳۱۹ · '+d.photo);go(5);
+    },
+    ()=>{
+      if(need(1))return;
+      const d=data(5);
+      if(!d.reply.trim())return notify('پاسخ را وارد کن.');
+      issued.log.push(d.agent+' · '+d.reply,d.center+' · '+d.slot);
+      issued.stage=2;go(6);
+    },
+    ()=>{
+      if(need(2))return;
+      const d=data(6);
+      if(!d.report.trim())return notify('گزارش را کامل کن.');
+      if(d.replacement!==undefined){
+        if(!d.replacement.trim()||d.replacement.trim()===issued.serial)return notify('سریال جدید باید با قبلی فرق داشته باشد.');
+        issued.log.push('سریال قبلی: '+issued.serial);
+        issued.serial=d.replacement.trim();
+      }
+      if(d.part&&d.part!=='بدون قطعه'){issued.stock--;issued.log.push('مصرف یک '+d.part);}
+      issued.log.push(d.decision+' · '+d.report);
+      issued.stage=3;go(7);
+    },
+    ()=>{if(need(3))return;issued.stage=4;issued.log.push('تحویل و بستن پرونده');go(9);},
+    ()=>{
+      if(!issued.active){go(3);notify('ابتدا گارانتی را فعال کن.');return;}
+      issued.months+=Number(data(8).months);
+      issued.log.push(n(data(8).months)+' ماه پس از پایان اعتبار اضافه شد.');go(9);
+    },
+    ()=>go(0)
+  ];
+  forms.forEach((form,i)=>{
+    form.onsubmit=event=>{event.preventDefault();submit[i]();};
+    form.oninput=event=>{
+      sync();
+      if(i===3)verified=false;
+      if(event.target===field(1,'format'))drawThemes();
+      $('notice').hidden=true;
+      render();
+    };
+  });
+  $('activate').onclick=()=>{
+    if(!verified||issued.active)return;
+    issued.active=true;issued.log.push('فعال‌سازی مشتری');render();notify('گارانتی فعال شد.');
+  };
+  $('openClaim').onclick=()=>go(4);
+  $('suggest').onclick=()=>{
+    if(need(1))return;
+    field(5,'reply').value='درخواست '+issued.kind+' را دریافت کردیم. برای بررسی «'+issued.cover+'» لطفاً دستگاه را به مرکز پذیرش تحویل بدهید.';
+  };
+  $('seedCase').onclick=()=>{
+    if(issued.stage===0){
+      Object.assign(issued,{stage:1,kind:'تعمیر',problem:'دستگاه روشن نمی‌شود.'});
+      issued.log.push('درخواست نمونهٔ ۳۱۹ ثبت شد.');
+    }
+    if(page>=6 && issued.stage===1){
+      issued.stage=2;
+      issued.log.push('نیلوفر · پذیرش در مرکز نمونه، شنبه ساعت ۱۰');
+    }
+    if(page===7 && issued.stage===2){
+      issued.stage=3;
+      issued.log.push('بررسی دستگاه و آماده‌سازی برای تحویل');
+    }
+    render();
+  };
+  $('fixSample').onclick=()=>{
+    issued.log.push('رفع آزمایشی خطا · '+data(9).check);
+    field(9,'check').selectedIndex=0;
+    render();
+  };
+  $('seeLive').onclick=()=>$('live').focus();
+  $('seeEditor').onclick=()=>$('editor').focus();
+  $('restart').onclick=reset;
+  $('printDemo').onclick=()=>window.print();
+  $('studio').hidden=false;
+  reset();
+  document.querySelectorAll('[data-step]').forEach(button=>{
+    button.hidden=false;
+    button.onclick=()=>{
+      if(button.closest('#returns')){
+        field(6,'decision').selectedIndex=1;
+        sync();
+      }
+      go(Number(button.dataset.step));
+    };
+  });
+  document.querySelectorAll('#templates button').forEach(button=>button.addEventListener('click',()=>{
+    const [fmt,key]=button.dataset.src.split('-');
+    selected[fmt]=key;field(1,'format').value=fmt;
+    drawThemes();render();
+  }));
+})();

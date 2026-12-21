@@ -1,0 +1,59 @@
+#studio{padding-block:64px;scroll-margin:20px}
+#studio>p{max-width:780px}
+.desk{border:1px solid #bfdbce;border-radius:26px;overflow:clip;box-shadow:0 25px 65px #06493814;background:#fff;margin-top:30px;scroll-margin-top:12px}
+.bar{display:flex;align-items:center;gap:12px;background:#053f37;color:white;padding:15px 24px;font-weight:800}
+.bar img{background:white;border-radius:12px;padding:4px}
+.bar span{font-size:14px;color:#c5eadc}
+.bar button{margin-right:auto;white-space:nowrap}
+#toolsNav{display:grid;grid-template-columns:repeat(10,1fr);padding:10px;background:#eef7f1;gap:4px}
+#toolsNav button{border:0;background:transparent;border-radius:13px;font-size:13px;padding:9px 3px}
+#toolsNav button:is(:hover,[aria-pressed=true]){color:white;background:#07574c}
+#toolsNav img{margin:0 auto 6px;object-fit:contain}
+.bench{display:grid;grid-template-columns:1fr 1fr}
+#editor,#live{min-width:0;padding:clamp(18px,3vw,40px)}
+#editor:focus{outline:none}
+#editor h3{margin:0;font-size:25px}
+#editor p{font-size:14px;color:#456359;line-height:1.9;margin-top:6px}
+#editor label{display:block;font-weight:700;font-size:14px;margin:10px 0}
+#editor :is(input,textarea,select){display:block;font:400 15px Vazir;width:100%;height:auto;border-radius:10px;padding:10px 12px;border:1px solid #bcd6ce;color:var(--ink);background:#fcfffe}
+#editor textarea{min-height:96px;resize:vertical}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#editor form>button,[data-step]{background:#006454;color:white;margin:8px 0;padding-inline:20px}
+#editor form>button:hover,[data-step]:hover{background:#053932}
+#editor #suggest,#editor #activate{background:var(--lime);color:var(--ink)}
+#live{background:radial-gradient(circle at 5% 10%,#ceffd1,transparent 55%),repeating-radial-gradient(circle at 92% 18%,#fcfffc80 0 1px,transparent 1px 28px),#dbf0e9;overflow-wrap:anywhere}
+#paper{position:relative;overflow:hidden;padding:24px;border-radius:20px;color:white;background:radial-gradient(circle at top left,#ffffff2b,transparent 40%),var(--tone);box-shadow:0 18px 30px #003e3926;margin:20px auto 28px;line-height:1.65}
+#paper:after{content:'';position:absolute;inset:9px;border:1px solid #edcd82;border-radius:12px;pointer-events:none}
+#paper>div{display:flex;gap:12px;align-items:center;justify-content:space-between}
+#paper img{background:white;padding:4px;border-radius:50%}
+#paper h3{font-size:23px;margin:14px 0 0}
+#paper p{font-size:14px;margin:9px 0}
+#paper.sheet{border-radius:3px;color:var(--tone);background:white;max-width:335px;min-height:440px;border-block:13px solid var(--tone)}
+#paper.sheet h3{margin-top:42px}
+#paper.sheet>div:last-child{margin-top:45px}
+#facts,#events{font-size:14px}
+#events{padding-right:22px;border-right:2px solid #00845e}
+#swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#swatches button{padding:7px;border-radius:10px}
+#swatches img{height:74px;width:100%;object-fit:contain}
+#light img{max-height:80vh;object-fit:contain}
+@media(min-width:861px){#live{position:sticky;top:0;align-self:start;border-radius:0 0 18px 18px}}
+@media(max-width:980px){#toolsNav{grid-template-columns:repeat(5,1fr)}}
+@media(max-width:860px){.bench{grid-template-columns:minmax(0,1fr)}.bar span{display:none}#toolsNav button{font-size:11px}#toolsNav{padding:6px;gap:1px}#studio{width:96%}#studio>p,#studio>h2,#studio>small{margin-inline:14px}.bar{padding:12px}.bar button{font-size:12px}.desk{border-radius:16px}}
+@media(prefers-reduced-motion:no-preference){
+#editor form:not([hidden]){animation:land .36s ease-out}
+#paper{transition:background-color .3s,transform .3s}
+#swatches button:hover{transform:translateY(-3px)}
+}
+@media print{
+body>*:not(#studio),#studio>*:not(.desk),.desk>*:not(.bench),#editor,#live>button,#events{display:none!important}
+#studio,.desk,.bench,#live{display:block;width:100%;margin:0;padding:0;box-shadow:none;border:0}
+#paper{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+#paper .artBand{margin:-24px -24px 12px;height:24px;background-size:100% auto;background-position:top}
+#paper.sheet .artBand{height:60px}
+#paper p{font-size:var(--copySize)}
+#editor input[type=range]{padding:0}
+#readyCase{border-right:4px solid #009168;background:#ebf9ee;border-radius:12px;padding:12px;margin-bottom:12px}
+#seeLive,#seeEditor{display:none}
+@media screen and (max-width:860px){#seeLive,#seeEditor{display:inline-block;margin:8px}}
