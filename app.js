@@ -76,7 +76,7 @@
     const en=language==='en';
     const data=(en?english:copy)[kind][step];
     document.querySelector('#demo-badge').textContent=data[0];document.querySelector('#demo-heading').textContent=data[1];document.querySelector('#demo-description').textContent=data[2];
-    document.querySelector('#demo-title').textContent=en?{physical:'Wireless headphones',offline:'Two devices · in-store purchase',digital:'Digital service plan'}[kind]:{physical:'هدفون بی‌سیم · مدل نمونه', offline:'دو دستگاه · خرید حضوری', digital:'سرویس دیجیتال · طرح نمونه'}[kind];
+    document.querySelector('#demo-title').textContent=en?{physical:'Aban 14 laptop',offline:'Two devices · in-store purchase',digital:'Digital service plan'}[kind]:{physical:'لپ‌تاپ آبان ۱۴ · مدل نمونه', offline:'دو دستگاه · خرید حضوری', digital:'سرویس دیجیتال · طرح نمونه'}[kind];
     document.querySelector('#demo-icon').src=`assets/icons/${kind==='digital'?'document':'box'}.svg`;
     document.querySelector('#demo-serial').textContent={physical:'DEMO-PHYSICAL-001', offline:'DEMO-101 / DEMO-102', digital:'DEMO-SERVICE-001'}[kind];
     document.querySelector('#demo-progress-label').textContent=en?`Step ${step+1} of 3`:`مرحلهٔ ${['۱','۲','۳'][step]} از ۳`;
@@ -120,8 +120,8 @@
     return formatDate.format(date);
   };
   const samples = {
-    active: ['✓ فعال', 'هدفون بی‌سیم', -185, 180, 'برای دیدن گواهی یا ثبت درخواست خدمات، از حساب کاربری فروشگاه استفاده کن.'],
-    expired: ['◷ منقضی', 'هدفون بی‌سیم', -395, -30, 'برای اطلاع از امکان تمدید یا خدمات خارج از پوشش، با فروشگاه تماس بگیر.'],
+    active: ['✓ فعال', 'لپ‌تاپ آبان ۱۴', -185, 180, 'برای دیدن گواهی یا ثبت درخواست خدمات، از حساب کاربری فروشگاه استفاده کن.'],
+    expired: ['◷ منقضی', 'لپ‌تاپ آبان ۱۴', -395, -30, 'برای اطلاع از امکان تمدید یا خدمات خارج از پوشش، با فروشگاه تماس بگیر.'],
     missing: ['! بدون نتیجه', 'اطلاعات واردشده مطابقت ندارد.', null, null, 'سریال ثبت‌شده یا کد گارانتی را از روی کارت بررسی کن. در استعلام واقعی از موبایل ثبت‌شدهٔ مالک استفاده کن.']
   };
   const result = document.querySelector('#lookup-result');
@@ -195,15 +195,15 @@
   const registration = [mobile, ['نام خریدار', 'خریدار نمونه'], ['سریال دستگاه', 'DEMO-PHYSICAL-001']];
   const forms = {
     authenticity: [[['کد اصالت یا سریال کالا', code[1]]], 'استعلام اصالت کالا'],
-    service: [[['نوع درخواست','تعمیر'], ['شرح مشکل','هدفون شارژ نمی‌شود.'], ['پیوست اختیاری','تصویر کالا']], 'ثبت درخواست خدمات'],
+    service: [[['نوع درخواست','تعمیر'], ['شرح مشکل','لپ‌تاپ شارژ نمی‌شود.'], ['پیوست اختیاری','تصویر کالا']], 'ثبت درخواست خدمات'],
     lookup: [[code, mobile], 'استعلام و بررسی گارانتی'],
-    register: [[...registration, ['نام محصول', 'هدفون بی‌سیم'], ['محل خرید', 'فروش حضوری']], 'تأیید موبایل و ادامهٔ ثبت'],
+    register: [[...registration, ['نام محصول', 'لپ‌تاپ آبان ۱۴'], ['محل خرید', 'فروش حضوری']], 'تأیید موبایل و ادامهٔ ثبت'],
     bulk: [[...registration, ['سریال دستگاه دوم', 'DEMO-PHYSICAL-002'], ['سریال دستگاه سوم', 'DEMO-PHYSICAL-003']], 'تأیید موبایل و ادامهٔ ثبت گروهی'],
     activate: [[mobile, code], 'دریافت رمز یک‌بارمصرف']
   };
   const outcome = preview.querySelector('.preview-outcome');
   const outcomes = {
-    authenticity: '✓ اصالت کالا تأیید شد. هدفون بی‌سیم با قاب شارژ. در فروشگاه تصویر و توضیح منتشرشدهٔ کالا هم نمایش داده می‌شود.',
+    authenticity: '✓ اصالت کالا تأیید شد. لپ‌تاپ آبان ۱۴. در فروشگاه تصویر و توضیح منتشرشدهٔ کالا هم نمایش داده می‌شود.',
     lookup: '✓ پوشش فعال است. پایان اعتبار ' + document.querySelector('.scene-answer time').textContent,
     register: 'سریال جدید برای بررسی مدیر ثبت شد.',
     bulk: 'ردیف اول ثبت شد. ردیف دوم در انتظار بررسی است. سریال ردیف سوم تکراری است.',
@@ -319,7 +319,7 @@ planFields.addEventListener('change', ({target}) => {
       label: 'یک گارانتی بساز ←',
       target: '#builder',
       caption: 'نمونهٔ صدور',
-      result: '۲ هدفون در یک سفارش، ۲ کد گارانتی',
+      result: 'لپ‌تاپ و ماوس در یک سفارش، ۲ کد گارانتی',
     },
     service: {
       headline: ['هر درخواست،', 'یک پرونده روشن'],
@@ -327,7 +327,7 @@ planFields.addEventListener('change', ({target}) => {
       label: 'مشاهدهٔ پرونده نمونه ←',
       target: '#services',
       caption: 'نمونهٔ خدمات',
-      result: 'درخواست تعمیر هدفون در حال بررسی است',
+      result: 'درخواست تعمیر لپ‌تاپ در حال بررسی است',
     },
   };
   picker.hidden = false;
@@ -340,7 +340,7 @@ planFields.addEventListener('change', ({target}) => {
       option.setAttribute('aria-pressed', String(option === button));
     }
     scene.dataset.journey = key;
-    scene.querySelector('.scene-mascot').src = 'assets/journey-' + key + '.webp';
+    scene.querySelector('.scene-mascot').src = key === 'home' ? 'assets/notebook.svg' : 'assets/journey-' + key + '.webp';
     scene.querySelector('.scene-result').hidden = key !== 'home';
     status.hidden = key === 'home';
     status.textContent = journey.result || '';
@@ -373,4 +373,57 @@ planFields.addEventListener('change', ({target}) => {
     heading.after(player);
     trigger.focus({preventScroll: true});
   });
+})();
+
+(() => {
+  const picker = document.querySelector('.screen-picker');
+  if (!picker) return;
+  const shots = [...document.querySelectorAll('#panel .panel-shot')];
+  function select(index) {
+    shots.forEach((shot, i) => {
+      shot.hidden = i !== index;
+      picker.children[i].setAttribute('aria-pressed', String(i === index));
+    });
+  }
+  shots.forEach((shot, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = shot.querySelector('.window-top').textContent;
+    button.onclick = () => select(i);
+    picker.append(button);
+  });
+  picker.nextElementSibling.classList.add('selectable');
+  select(0);
+})();
+
+(() => {
+  const extra = document.querySelector('#extra');
+  function price() {
+    document.querySelector('#sum').textContent = extra.checked
+      ? '۴۱٬۹۰۰٬۰۰۰ تومان · دو گارانتی' : '۴۱٬۰۰۰٬۰۰۰ تومان · فقط گارانتی ماوس';
+  }
+  extra.onchange = price;
+  price();
+  const chapters = document.querySelector('.chapters');
+  chapters.hidden = false;
+  const film = document.querySelector('.film video');
+  chapters.querySelectorAll('button').forEach(button => button.onclick = () => {
+    film.currentTime = Number(button.dataset.time);
+    film.play().catch(() => film.focus());
+  });
+  const finder = document.querySelector('.finder');
+  finder.hidden = false;
+  const cards = [...document.querySelectorAll('.feature-grid .feature')];
+  const clean = text => text.replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]/g,'').toLowerCase();
+  const input = finder.querySelector('input');
+  input.oninput = () => {
+    const query = clean(input.value);
+    let count = 0;
+    for (const card of cards) {
+      card.hidden = !clean(card.textContent).includes(query);
+      if (!card.hidden) count++;
+    }
+    finder.querySelector('output').textContent = count ? count.toLocaleString('fa')+' قابلیت' : 'چیزی پیدا نشد. عبارت کوتاه‌تری بنویس.';
+  };
+  input.oninput();
 })();
