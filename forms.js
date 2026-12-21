@@ -40,17 +40,18 @@
     result.textContent+='\nپروندهٔ ۳۱۹ · '+status+'\n'+d.log.join('\n');
     if(d.stage<4)action('پاسخ مشتری',()=>show(7));
     action('ورود به پنل پشتیبان',()=>desk.open(5));
-    action('انتقال پرونده',()=>{
-      const link=document.createElement('input');
-      link.readOnly=true;link.dir='ltr';link.value=desk.handoff();link.setAttribute('aria-label','لینک شامل پیام‌های تمرینی');
-      actions.append(link);link.select();navigator.clipboard?.writeText(link.value).catch(()=>{});
-    });
   }
   let active;
   function show(i){
     active=i;
     actions.replaceChildren();
     const d=window.desk.record;
+    const ongoing=connected();
+    document.getElementById('quickStart').textContent=ongoing?'ادامهٔ پروندهٔ من ←':'شروع با اطلاعات آماده ←';
+    document.getElementById('quickHint').textContent=ongoing?d.product+' · '+d.code:'با یک کلیک گارانتی نمونهٔ اسپرسوساز را صادر کن و مراحل خدمات را امتحان کن.';
+    const progress=document.getElementById('caseProgress');
+    progress.hidden=!ongoing;
+    progress.textContent=d.stage>1?'۴ از ۴ · پیگیری نتیجه':d.stage?'۳ از ۴ · منتظر پاسخ':d.active?'۲ از ۴ · ثبت خرابی':'۱ از ۴ · فعال‌سازی';
     const [title,slug,hint,rows,submit]=examples[i];
     for(const [j,item] of [...menu.children].entries())item.setAttribute('aria-pressed',String(j===i));
     root.querySelector('h3').textContent=title;
@@ -63,7 +64,7 @@
         if(['کد گارانتی','کد کارت فعال‌نشده','متن پیامک'].includes(key))value=d.code;
         if(key===mobile[0])value=d.customer.includes('سارا')?'09000000000':'09000000001';
         if(key===serial[0])value=d.serial;
-        if(key==='شرح مشکل')value=d.problem||'دستگاه روشن نمی‌شود.';
+        if(key==='شرح مشکل')value=d.problem||document.querySelector('#claim textarea').value||'دستگاه روشن نمی‌شود.';
         if(key==='نام محصول')value=d.product;
         if(key==='نام خریدار')value=d.customer.split(' · ')[0];
       }
@@ -84,7 +85,7 @@
     const free=connected()&&input.tagName==='TEXTAREA';
     const ok=free?Boolean(input.value.trim()):input.value===input.defaultValue;
     input.setAttribute('aria-invalid',String(!ok));
-    input.nextElementSibling.textContent=ok?'':'با نمونه مطابقت ندارد. مقدار درست: '+input.defaultValue;
+    input.nextElementSibling.textContent=ok?'':free?'متن را کامل کن.':'با نمونه مطابقت ندارد. مقدار درست: '+input.defaultValue;
     return ok;
   }
   examples.forEach(([title],i)=>{
@@ -107,13 +108,18 @@
   root.hidden=false;
   window.openCustomerForms=()=>{
     show(0);
+    if(connected())ticket(0);
     root.scrollIntoView();
   };
   window.addEventListener('deskchange',()=>show(window.desk.record.stage?6:0));
+  window.addEventListener('deskremote',()=>{
+    if(window.desk.record.stage)ticket(6);
+    else ticket(0);
+  });
   if(query){
     const input=fields.querySelector('input');
     input.value=query;
-    validate(input);
-    root.scrollIntoView();
+    if(validate(input)&&connected())ticket(0);
+    form.scrollIntoView({block:'center'});
   }
 })();

@@ -12,3 +12,5 @@
 - PHP 8.3 Asyncify and @php-wasm/universal 3.1.54 from [WordPress Playground source](https://github.com/WordPress/wordpress-playground/tree/b64c3a5e4dad38194f8c8bca58269221564ac1da), GPL-2.0-or-later. runtime.bin is the gzip-compressed PHP WebAssembly binary.
 - [PDF.js 6.5.438](https://github.com/mozilla/pdf.js), Apache 2.0. [fflate 0.8.4](https://github.com/101arrowz/fflate), MIT. Licenses are in engine/.
 - engine/renderer.zip contains PHP sources and license notices for the preset renderer, mPDF and its runtime dependencies, Endroid QR Code, artwork and fonts. The browser adapter supplies fictional records and local substitutes for WordPress functions. No customer database is connected.
+
+- MQTT.js 5.18.0, MIT, see engine/mqtt-LICENSE.md. Demo messages use the public EMQX test broker with browser-side encryption and no retained messages.

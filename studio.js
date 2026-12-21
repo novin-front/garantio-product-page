@@ -29,6 +29,11 @@
   }
   function save(){
     if(restoring)return;
+    const previous=lastSaved && JSON.parse(lastSaved);
+    if(issued.secret && previous?.secret===issued.secret && previous.revision===issued.revision &&
+        (issued.stage!==previous.stage||issued.active!==previous.active||issued.log.length!==previous.log.length)){
+      issued.revision=(issued.revision||0)+1;
+    }
     const value=JSON.stringify(issued);
     if(value===lastSaved)return;
     lastSaved=value;
@@ -44,25 +49,26 @@
       issued=data;lastSaved=value;verified=false;serviceDefaults();render();window.dispatchEvent(new Event('deskchange'));
     }catch{}
   }
-  function encode(d,history=false){
+  function encode(d){
     const fields=[d.product,+d.term,d.unit==='روز'?1:0,d.start==='هنگام صدور'?1:0,d.customer===field(2,'customer').options[1].value?1:0];
-    if(history)fields.push(d.active,d.stage,d.problem||'',d.log.slice(-8));
+    if(d.secret)fields.push(d.secret);
     return btoa(Array.from(new TextEncoder().encode(JSON.stringify(fields)),b=>String.fromCharCode(b)).join('')).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
   }
   function importLink(){
     const match=location.hash.match(/^#(card|ticket)=([\w-]{4,9000})$/);
     const id=new URLSearchParams(location.search).get('garantio_code');
     if(!match||!/^GT-\d{4,10}$/.test(id))return;
-    if(issued.code===id && match[1]==='card')return;
+
     try{
       const raw=atob(match[2].replaceAll('-','+').replaceAll('_','/'));
       const [product,term,days,auto,buyer,isActive,stage,problem,log]=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,c=>c.charCodeAt(0))));
       if(typeof product!=='string'||!product.trim()||product.length>45||!Number.isInteger(term)||term<1||term>60)return;
       const ticket=match[1]==='ticket';
       if(ticket&&(!Array.isArray(log)||!log.every(x=>typeof x==='string')||typeof problem!=='string'||![0,1,2,3,4].includes(stage)))return;
-      if(issued.code!==id){
+      const secret=!ticket&&typeof isActive==='string'&&/^[A-Za-z0-9+/]{22}==$/.test(isActive)?isActive:null;
+      if(issued.code!==id || (secret && issued.secret!==secret)){
         const sample=samples.find(row=>row[0]===product);
-        issued={...newRecord(),product,term,code:id,unit:days?'روز':'ماه',start:auto?'هنگام صدور':'فعال‌سازی مشتری',active:!!auto,customer:field(2,'customer').options[buyer?1:0].value,cover:sample?.[2]||'خدمات نمونه',serial:sample?.[1]||id,log:['ورود با کارت نمونه']};
+        issued={...newRecord(),secret,revision:0,product,term,code:id,unit:days?'روز':'ماه',start:auto?'هنگام صدور':'فعال‌سازی مشتری',active:!!auto,customer:field(2,'customer').options[buyer?1:0].value,cover:sample?.[2]||'خدمات نمونه',serial:sample?.[1]||id,log:['ورود با کارت نمونه']};
       }
       if(ticket&&stage>=issued.stage)Object.assign(issued,{active:!!isActive,problem,kind:'تعمیر',stage,log});
       serviceDefaults();render();
@@ -78,7 +84,13 @@
       issued.log.push('درخواست تعمیر ۳۱۹ · '+problem);render();
     },
     reply(message){issued.log.push('مشتری · '+message);render();},
-    handoff(){return location.origin+location.pathname+'?garantio_code='+issued.code+'#ticket='+encode(issued,true);}
+    receive(change){
+      const incoming=change.stage===1&&issued.stage===0;
+      Object.assign(issued,change,{log:[issued.log[0],...change.log]});
+      render();
+      if(incoming && !location.hash.startsWith('#card='))go(5,false);
+      window.dispatchEvent(new Event('deskremote'));
+    }
   };
   window.addEventListener('storage',e=>{if(e.key===storageKey)restore(e.newValue);});
   function draft() {
@@ -154,9 +166,13 @@
       text('checkResult',['در این نمونه خطای بازی وجود ندارد.','اجرای صف در سرور را بررسی کن تا ایمیل‌های یادآوری ارسال شوند.','وضعیت سفارش و شرایط کالا را بررسی کن و بعد از رفع خطا، صدور را بازیابی کن.'][option]);
       $('fixSample').hidden=!option;
     }
+    $('support').querySelector('button:last-child').textContent=issued.stage>1&&issued.stage<4?'ارسال پیام بعدی':'ارسال پاسخ و ارجاع';
     const editing=page<3;
     $('deskActions').hidden=editing||issued.code==='GT-2486';
-    $('handoff').hidden=true;
+    $('liveCase').hidden=!issued.stage;
+    $('liveCase').textContent=issued.stage?'پروندهٔ ۳۱۹ · '+issued.product+' · '+issued.problem:'';
+    $('agentInbox').hidden=!issued.stage;
+    $('agentInbox').textContent=issued.stage?issued.product+' · '+issued.code+'\n'+issued.log.slice(-4).join('\n'):'';
     $('logoThumb').src=logo?'data:image/png;base64,'+logo:'assets/icons/feature-certificate.webp';
     $('logoText').textContent=logo?'تعویض نشان فروشگاه':'انتخاب تصویر یا رها کردن اینجا';
     const d=editing?draft():issued;
@@ -233,6 +249,8 @@
     ()=>{
       if(!validDraft())return;
       seq=crypto.getRandomValues(new Uint32Array(1))[0]+10000; issued=newRecord();
+      issued.secret=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+      issued.revision=0;
       forms.slice(4).forEach(f=>f.reset());serviceDefaults();sync();
       go(3);notify('کد '+issued.code+' صادر شد. موبایل و کد را بررسی کن.');
     },
@@ -249,6 +267,12 @@
       issued.log.push('ثبت درخواست ۳۱۹ · '+d.photo);go(5);
     },
     ()=>{
+      if(issued.stage>1 && issued.stage<4){
+        const d=data(5);
+        if(!d.reply.trim())return notify('متن پیام را بنویس.');
+        issued.log.push(d.agent+' · '+d.reply);
+        render();notify('پیام به پرونده اضافه شد.');return;
+      }
       if(need(1))return;
       const d=data(5);
       if(!d.reply.trim())return notify('پاسخ را وارد کن.');
@@ -395,13 +419,16 @@
     e.preventDefault();$('logoZone').classList.remove('over');
     if(e.dataTransfer.files.length){logoPick.files=e.dataTransfer.files;logoPick.onchange();}
   };
-  $('toForms').onclick=()=>window.openCustomerForms();
-  $('shareDesk').onclick=()=>{
-    $('handoff').hidden=false;
-    $('handoff').value=window.desk.handoff();
-    $('handoff').select();
-    navigator.clipboard?.writeText($('handoff').value).catch(()=>{});
+  $('liveCase').onclick=()=>go(5);
+  $('quickStart').onclick=()=>{
+    if(issued.code==='GT-2486'){
+      reset();
+      sampleProducts.children[1].click();
+      forms[2].requestSubmit();
+    }
+    window.openCustomerForms();
   };
+  $('toForms').onclick=()=>window.openCustomerForms();
   document.querySelectorAll('[data-step]').forEach(button=>{
     button.hidden=false;
     button.onclick=()=>{

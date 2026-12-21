@@ -1,7 +1,7 @@
 (() => {
     // Only verified canonical product URLs belong here.
     const stores = {
-        zhaket: { host: 'zhaket.com', name: 'ژاکت', url: '' },
+        zhaket: { host: 'zhaket.com', name: 'ژاکت', url: 'https://www.zhaket.com/' },
         rtl: { host: 'rtl-theme.com', name: 'راست‌چین', url: '' },
     };
     const params = new URLSearchParams(location.search);
