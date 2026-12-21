@@ -39,7 +39,7 @@ if ('IntersectionObserver' in window) {
       observer.unobserve(entry.target);
     }
   });
-  document.querySelectorAll('.visual').forEach(el => observer.observe(el));
+  document.querySelectorAll('.visual,.play').forEach(el => observer.observe(el));
 }
 
 const search = document.querySelector('#findTool');
@@ -63,3 +63,61 @@ search.oninput = () => {
   }
   if (!results.childElementCount) results.textContent = 'نتیجه‌ای پیدا نشد. یک کلمهٔ کوتاه‌تر بنویس.';
 };
+
+const fa = n => n.toLocaleString('fa');
+const examples = {
+  sale: n => 'لپ‌تاپ آبان ۱۴ · '+fa(n)+' ماه از زمان فعال‌سازی، با پوشش خرابی مدار شارژ',
+  store: n => fa(n)+' کد مستقل برای رسید ۲۴۸۶ · '+Array.from({length:n},(_,i)=>'AB-'+(101+i)).join(' ، '),
+  renew: n => 'پایان فعلی ۱۴۰۵/۰۱/۱۵ ← پایان جدید '+fa(1405+Math.floor(n/12))+'/'+fa(n%12+1)+'/۱۵ · '+fa(n)+' ماه تمدید',
+  verify: ['لپ‌تاپ آبان · فعال، ۹ ماه باقی مانده','ماوس بی‌سیم · فعال، ۳ ماه باقی مانده','کد پیدا نشد. حروف و اعداد را دوباره بررسی کن.'],
+  account: ['لپ‌تاپ · پروندهٔ ۳۱۹، برد شارژ تعویض شد. هزینهٔ مشتری صفر تومان.','ماوس · پوشش رایگان، بدون درخواست تعمیر'],
+  print: n => fa(n)+' کارت · '+fa(Math.ceil(n/8))+' برگهٔ A4 دورو · '+fa((8-n%8)%8)+' جای خالی در برگهٔ آخر',
+  assist: ['پیش‌نویس نمونه: لطفاً بگویید با شارژر دیگر هم همین مشکل را دارید؟','پیش‌نویس نمونه: طبق شرایط نمونه، آسیب مایعات پوشش ندارد. دستگاه باید بررسی شود.','پیش‌نویس نمونه: مشکل از چه زمانی شروع شد؟ لطفاً عکس دستگاه را بفرستید.'],
+  repair: n => fa(n)+' برد مصرف شد · '+(n===8?'موجودی تمام شد':fa(8-n)+' برد در انبار باقی ماند'),
+  returns: ['لپ‌تاپ و ماوس هر دو پوشش دارند.','ماوس مرجوع شد. گارانتی لپ‌تاپ همچنان فعال است.','لپ‌تاپ مرجوع شد. گارانتی رایگان ماوس باقی می‌ماند.'],
+  team: ['درخواست تعمیر در صف بدون مسئول است.','پرونده به صف نیلوفر رفت · منتظر بررسی','پرونده به صف امیر رفت · منتظر بررسی'],
+  reports: n => fa(n)+' مراجعه از ۵۰۰ دستگاه · '+fa(n*2)+' مورد در هر هزار دستگاه',
+  health: ['نمونهٔ سالم · گواهی و پیوست خارج از پوشهٔ عمومی هستند.','نیاز به بررسی · صف زمان‌بندی متوقف است. اجرای کارهای زمان‌بندی‌شده را بررسی کن.','سفارش ۲۴۸۶ · پس از رفع خطا، صدور را از پنل دوباره پیگیری کن.']
+};
+for (const sim of document.querySelectorAll('.sim')) {
+  const section = sim.closest('.topic');
+  const example = examples[section.id];
+  const control = sim.querySelector('input,select');
+  const meter = sim.querySelector('.meter');
+  const result = sim.querySelector('output');
+  const range = control.type==='range';
+  const size = ['print','repair'].includes(section.id)?8:section.id==='store'?5:0;
+  if (size) {
+    meter.classList.add('units');
+    for(let i=0;i<size;i++) meter.append(document.createElement('i'));
+  }
+  function update() {
+    const n = range?Number(control.value):control.selectedIndex;
+    result.textContent = range?example(n):example[n];
+    const filled = section.id==='repair'?8-n:size && n ? (n-1)%size+1 : 0;
+    Array.from(meter.children).forEach((el,i)=>el.classList.toggle('filled',i<filled));
+    meter.style.setProperty('--level',range?n/control.max:(n+1)/example.length);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !range)
+      result.animate([{transform:'translateY(5px)',opacity:.5},{transform:'none',opacity:1}],250);
+  }
+  sim.hidden=false;
+  control.oninput=update;
+  update();
+}
+const light = document.querySelector('#light');
+light.querySelector('button').onclick=()=>light.close();
+for (const link of document.querySelectorAll('.enlarge,.zoom')) {
+  link.onclick = event => {
+    if (!light.showModal || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    const image=light.querySelector('img');
+    image.src=link.href;
+    image.alt=link.querySelector('img').alt;
+    light.showModal();
+  };
+}
+results.addEventListener('click', event => {
+  const id = event.target.closest('a')?.hash.slice(1);
+  const extra = id && document.getElementById(id)?.querySelector('details');
+  if (extra) extra.open = true;
+});

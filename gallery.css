@@ -121,3 +121,60 @@ h1{font-size:12vw}.copy>p{font-size:16px}.actions{gap:12px;font-size:14px}
 .topic dl div:target{background:#e2fae9;border-radius:15px}
 @media(max-width:900px){.directory nav{grid-template-columns:1fr 1fr}.topic{grid-template-columns:1fr;gap:15px;padding-block:38px}.topic>div{position:static}.topic dl div{padding-right:42px}}
 @media(max-width:570px){.directory nav{grid-template-columns:1fr}.directory{padding-block:38px}.topic dt{font-size:17px}}
+
+/* Interactive service illustrations */
+.topic{grid-template-columns:42% minmax(0,1fr);gap:6%;padding-block:64px}
+.topic>div{top:12px}
+.topic>div>img{float:left;width:60px}
+.topic h3{margin-top:0}
+.topic>div>p{line-height:1.85}
+.topic dl div{padding:20px 70px 20px 0;position:relative}
+.topic dl div:before{display:none}
+.topic dt img{position:absolute;right:0;top:21px;object-fit:contain}
+.topic dd{font-size:15px;line-height:1.92}
+.play{--tint:#b4edcf;background:var(--tint);padding:14px;border-radius:28px;box-shadow:0 20px 40px #073f3210;margin:20px 0}
+:is(#store,#account,#repair,#health) .play{--tint:#ffe5b6}
+:is(#renew,#assist,#reports) .play{--tint:#cde8fa}
+.enlarge{height:210px;overflow:hidden;position:relative;display:grid;place-items:center;border-radius:18px;background:radial-gradient(ellipse at 70% 0%,#ffffffcc,transparent 70%),repeating-radial-gradient(circle at 30% 60%,transparent 0 23px,#ffffff70 24px 25px)}
+.enlarge img{display:block;width:94%;height:210px;object-fit:cover;object-position:top;border-radius:14px;cursor:zoom-in}
+:is(#account,#renew,#print,#reports,#health) .enlarge img{object-fit:contain;object-position:center;padding:12px;filter:drop-shadow(0 10px 10px #073a3526)}
+#renew .enlarge img{rotate:-5deg}
+#returns .enlarge img{object-position:center 45%}
+.enlarge span{position:absolute;bottom:8px;left:8px;font-size:13px;border-radius:20px;padding:4px 14px;color:white;background:#063d34ed}
+.sim{padding:18px;background:#fffefa;border-radius:18px;margin-top:12px}
+.sim small{font-size:12px;color:#407060}
+.sim label{font-weight:bold;display:block;margin:6px 0}
+.sim select,.sim input{display:block;width:100%;margin:8px 0;cursor:pointer;font:inherit;color:var(--ink)}
+.sim select{border:1px solid #97c5ad;border-radius:10px;background:white;padding:8px}
+.sim output{font-size:14px;line-height:1.9}
+.meter{height:5px;border-radius:8px;background:#ddede7;overflow:hidden}
+.meter:not(.units):before{content:'';display:block;height:100%;background:#059264;transform-origin:right;transform:scaleX(var(--level))}
+.units{display:flex;gap:4px;height:20px;background:none}
+.units i{flex:1;background:#e5eee8;border:1px dashed #91b9a2;border-radius:4px}
+.units .filled{background:#007859}
+#light{width:min(96%,1150px);max-height:92dvh;border:0;border-radius:24px;padding:12px;background:#f6faf8}
+#light::backdrop{background:#001e21d9}
+#light button{position:sticky;top:0;background:#073f35;color:white}
+#light img{margin:auto}
+#film .tour-text{text-align:right;margin:24px auto;max-width:860px}
+#templates{scroll-margin:45vh}
+@media(min-width:901px){
+:is(#store,#account,#repair,#reports){grid-template-columns:minmax(0,1fr) 42%}
+:is(#store,#account,#repair,#reports)>div{order:2}
+}
+@media(max-height:790px){.topic>div{position:relative;top:auto}}
+@media(max-width:900px){.topic{grid-template-columns:minmax(0,1fr);gap:12px}.topic>div{position:static}.topic dl div{padding-right:56px}.topic dt img{width:44px}}
+@media(prefers-reduced-motion:no-preference){
+.enlarge img,.topic dt img,.units i,.meter:before{transition:transform .4s,background .3s}
+.enlarge:hover img{transform:scale(1.05)}
+.topic dl div:hover img{transform:translateY(-5px) rotate(-7deg)}
+#light[open],.play.arrive{animation:land .55s ease-out}
+}
+.topic dd details{border:0}
+.topic dd summary{padding:5px 0;color:#00664c;font-size:14px;width:fit-content}
+.topic dd summary:after{font-size:15px;margin-right:8px}
+.topic dd details[open] summary:after{content:'−'}
+#repair .units{height:30px}
+#repair .units i.filled{background:linear-gradient(90deg,transparent 35%,#d1ebd9 35% 65%,transparent 65%) center/100% 4px no-repeat,#087653;border:3px double #b8dfc7}
+#print .units{display:grid;grid-template-columns:repeat(4,1fr);height:68px;gap:4px}
+#print .units i.filled{background:url(assets/card-emerald-preview.webp) center/cover}
