@@ -16,31 +16,73 @@
     ['پاسخ به پشتیبان','services','گفت‌وگو در پروندهٔ همان دستگاه ادامه پیدا می‌کند تا سوابق در یک جا بماند.',[['شمارهٔ پرونده','319'],['متن پاسخ','شارژر را همراه می‌آورم.']],'افزودن پاسخ','پیام سارا به پروندهٔ ۳۱۹ اضافه شد. منتظر پاسخ کارشناس بمان.'],
     ['راهنمای پیامک','sms','با تنظیم خط دریافت و درگاه پیامکی در فروشگاه، مشتری می‌تواند از شمارهٔ ثبت‌شده کد را بفرستد. اینجا فقط متن پیام را تمرین کن.',[mobile,['متن پیامک',code[1]]],'دیدن پاسخ نمونه','گارانتی لپ‌تاپ آبان فعال است. این یک پاسخ نمایشی است و پیامکی ارسال نشده است.']
   ];
+  const connected=()=>window.desk.record.code!=='GT-2486';
+  const actions=document.createElement('div');
+  actions.className='caseActions';
+  result.after(actions);
+  function action(label,callback){
+    const button=document.createElement('button');
+    button.type='button';button.textContent=label;button.onclick=callback;
+    actions.append(button);
+  }
+  function ticket(i){
+    const desk=window.desk,d=desk.record;
+    const message=fields.querySelector('textarea')?.value.trim();
+    if(i===4)desk.activate();
+    if(i===5)desk.repair(message);
+    if(i===7&&d.stage>0&&d.stage<4)desk.reply(message);
+    const status=['درخواست ثبت نشده','در انتظار پاسخ پشتیبان','ارجاع به مرکز','آمادهٔ تحویل','بسته شد'][d.stage];
+    const summary=d.product+' · '+d.code+' · '+d.term+' '+d.unit+' · '+(d.active?'فعال':'در انتظار فعال‌سازی');
+    result.hidden=false;result.textContent=summary;
+    actions.replaceChildren();
+    if(!d.active){action('فعال‌سازی گارانتی',()=>show(4));return;}
+    if(!d.stage){action('درخواست تعمیر',()=>show(5));return;}
+    result.textContent+='\nپروندهٔ ۳۱۹ · '+status+'\n'+d.log.join('\n');
+    if(d.stage<4)action('پاسخ مشتری',()=>show(7));
+    action('ورود به پنل پشتیبان',()=>desk.open(5));
+    action('انتقال پرونده',()=>{
+      const link=document.createElement('input');
+      link.readOnly=true;link.dir='ltr';link.value=desk.handoff();link.setAttribute('aria-label','لینک شامل پیام‌های تمرینی');
+      actions.append(link);link.select();navigator.clipboard?.writeText(link.value).catch(()=>{});
+    });
+  }
   let active;
   function show(i){
     active=i;
+    actions.replaceChildren();
+    const d=window.desk.record;
     const [title,slug,hint,rows,submit]=examples[i];
     for(const [j,item] of [...menu.children].entries())item.setAttribute('aria-pressed',String(j===i));
     root.querySelector('h3').textContent=title;
     root.querySelector('code').textContent='[garantio_'+slug+']';
     root.querySelector('.guide').textContent=hint;
     fields.replaceChildren();
-    for(const [key,value] of rows){
+    for(const [key,preset] of rows){
+      let value=preset;
+      if(connected()){
+        if(['کد گارانتی','کد کارت فعال‌نشده','متن پیامک'].includes(key))value=d.code;
+        if(key===mobile[0])value=d.customer.includes('سارا')?'09000000000':'09000000001';
+        if(key===serial[0])value=d.serial;
+        if(key==='شرح مشکل')value=d.problem||'دستگاه روشن نمی‌شود.';
+        if(key==='نام محصول')value=d.product;
+        if(key==='نام خریدار')value=d.customer.split(' · ')[0];
+      }
       const label=document.createElement('label');
       const input=document.createElement(key==='شرح مشکل'||key==='متن پاسخ'?'textarea':'input');
-      input.value=value;
+      input.maxLength=160;input.value=value;
       input.defaultValue=value;
       input.dir='auto';input.autocomplete='off';input.spellcheck=false;
       const error=document.createElement('span');
       label.append(key,input,error);
       fields.append(label);
-      input.oninput=()=>{result.hidden=true;validate(input);};
+      input.oninput=()=>{actions.replaceChildren();result.hidden=true;validate(input);};
     }
     form.querySelector('[type=submit]').textContent=submit;
     result.hidden=true;
   }
   function validate(input){
-    const ok=input.value===input.defaultValue;
+    const free=connected()&&input.tagName==='TEXTAREA';
+    const ok=free?Boolean(input.value.trim()):input.value===input.defaultValue;
     input.setAttribute('aria-invalid',String(!ok));
     input.nextElementSibling.textContent=ok?'':'با نمونه مطابقت ندارد. مقدار درست: '+input.defaultValue;
     return ok;
@@ -56,18 +98,20 @@
     const wrong=[...fields.elements].filter(input=>!validate(input));
     if(wrong.length){result.hidden=true;wrong[0].focus();return;}
     result.hidden=false;
-    result.textContent=examples[active][5];
+    if(connected()&&[0,4,5,6,7,8].includes(active))ticket(active);
+    else if(connected()&&active===1)result.textContent='سریال نمونه تأیید شد · '+window.desk.record.product;
+    else result.textContent=examples[active][5];
   };
   form.querySelector('[type=button]').onclick=()=>show(active);
   show(0);
   root.hidden=false;
+  window.openCustomerForms=()=>{
+    show(0);
+    root.scrollIntoView();
+  };
+  window.addEventListener('deskchange',()=>show(window.desk.record.stage?6:0));
   if(query){
     const input=fields.querySelector('input');
-    if(/^GT-[0-9]{4,8}$/.test(query)){
-      input.defaultValue=query;
-      examples[0][3][0]=['کد گارانتی',query];
-      root.querySelector('.guide').textContent='کد این سند از QR خوانده شد. پاسخ زیر فقط یک مثال آموزشی است و اعتبار سند را تأیید نمی‌کند.';
-    }
     input.value=query;
     validate(input);
     root.scrollIntoView();

@@ -121,3 +121,30 @@ results.addEventListener('click', event => {
   const extra = id && document.getElementById(id)?.querySelector('details');
   if (extra) extra.open = true;
 });
+
+// The last print sheet follows the sample quantity and selected design.
+const printTopic=document.querySelector('#print');
+const sheet=document.createElement('div');
+sheet.className='sheetDemo';
+sheet.innerHTML='<strong>چیدمان برگهٔ آخر</strong><span></span><section></section><p>برای هر دستگاه یک کارت جدا چاپ می‌شود. کارت‌ها را روی هر دو طرف همان برگه چاپ کن.</p>';
+printTopic.querySelector('dl').after(sheet);
+const countControl=printTopic.querySelector('input');
+function updateSheet(){
+  const count=Number(countControl.value);
+  const number=Math.ceil(count/8);
+  sheet.querySelector('span').textContent='برگهٔ '+fa(number)+' از '+fa(number);
+  const grid=sheet.querySelector('section');
+  grid.replaceChildren();
+  for(let i=1;i<=8;i++){
+    const slot=document.createElement('b');
+    const serial=(number-1)*8+i;
+    if(serial<=count){
+      slot.textContent='G-'+String(serial).padStart(4,'0');
+      slot.style.backgroundImage='url(assets/card-'+(sheet.dataset.style||'emerald')+'-preview.webp)';
+    }
+    grid.append(slot);
+  }
+}
+countControl.addEventListener('input',updateSheet);
+window.addEventListener('cardstyle',event=>{sheet.dataset.style=event.detail;updateSheet();});
+updateSheet();

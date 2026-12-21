@@ -13,6 +13,74 @@
   const text = (id,value) => $(id).textContent=value;
   let logo="";
   let page=0, seq=2486, selected, issued, verified;
+  const storageKey='garantio-desk-2';
+  let lastSaved='', restoring=true;
+  const samples=[
+    ['لپ‌تاپ آبان ۱۴','AB-1402','تعمیر مدار شارژ و تعویض قطعهٔ معیوب','لپ‌تاپ با شارژر دوم هم شارژ نمی‌شود.','برد شارژ',12],
+    ['اسپرسوساز روما','CAFE-25','پمپ آب و المنت حرارتی','آب گرم می‌شود ولی قهوه خارج نمی‌شود.','پمپ آب',18],
+    ['دوچرخهٔ برقی مسیر','BIKE-72','موتور و کنترلر','موتور هنگام رکاب زدن قطع می‌شود.','کنترلر',24],
+    ['دوربین عکاسی نور','CAM-800','شاتر و سیستم فوکوس','فوکوس خودکار کار نمی‌کند.','موتور فوکوس',12]
+  ];
+  function serviceDefaults(){
+    const sample=samples.find(row=>row[0]===issued.product);
+    field(4,'problem').value=sample?.[3]||'دستگاه به بررسی نیاز دارد.';
+    const option=field(6,'part').options[0];
+    option.textContent=sample?.[4]||'قطعهٔ اصلی';
+  }
+  function save(){
+    if(restoring)return;
+    const value=JSON.stringify(issued);
+    if(value===lastSaved)return;
+    lastSaved=value;
+    try{localStorage.setItem(storageKey,value);}
+    catch{$('storageHint').textContent='مرورگر اجازهٔ ذخیره نداد. همین صفحه را باز نگه دار.';}
+    window.dispatchEvent(new Event('deskchange'));
+  }
+  function restore(value){
+    if(!value)return;
+    try{
+      const data=JSON.parse(value);
+      if(!/^GT-\d+$/.test(data.code)||!Array.isArray(data.log))return;
+      issued=data;lastSaved=value;verified=false;serviceDefaults();render();window.dispatchEvent(new Event('deskchange'));
+    }catch{}
+  }
+  function encode(d,history=false){
+    const fields=[d.product,+d.term,d.unit==='روز'?1:0,d.start==='هنگام صدور'?1:0,d.customer===field(2,'customer').options[1].value?1:0];
+    if(history)fields.push(d.active,d.stage,d.problem||'',d.log.slice(-8));
+    return btoa(Array.from(new TextEncoder().encode(JSON.stringify(fields)),b=>String.fromCharCode(b)).join('')).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+  }
+  function importLink(){
+    const match=location.hash.match(/^#(card|ticket)=([\w-]{4,9000})$/);
+    const id=new URLSearchParams(location.search).get('garantio_code');
+    if(!match||!/^GT-\d{4,10}$/.test(id))return;
+    if(issued.code===id && match[1]==='card')return;
+    try{
+      const raw=atob(match[2].replaceAll('-','+').replaceAll('_','/'));
+      const [product,term,days,auto,buyer,isActive,stage,problem,log]=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,c=>c.charCodeAt(0))));
+      if(typeof product!=='string'||!product.trim()||product.length>45||!Number.isInteger(term)||term<1||term>60)return;
+      const ticket=match[1]==='ticket';
+      if(ticket&&(!Array.isArray(log)||!log.every(x=>typeof x==='string')||typeof problem!=='string'||![0,1,2,3,4].includes(stage)))return;
+      if(issued.code!==id){
+        const sample=samples.find(row=>row[0]===product);
+        issued={...newRecord(),product,term,code:id,unit:days?'روز':'ماه',start:auto?'هنگام صدور':'فعال‌سازی مشتری',active:!!auto,customer:field(2,'customer').options[buyer?1:0].value,cover:sample?.[2]||'خدمات نمونه',serial:sample?.[1]||id,log:['ورود با کارت نمونه']};
+      }
+      if(ticket&&stage>=issued.stage)Object.assign(issued,{active:!!isActive,problem,kind:'تعمیر',stage,log});
+      serviceDefaults();render();
+    }catch{}
+  }
+  window.desk={
+    get record(){return issued;},
+    open:go,
+    activate(){if(!issued.active){issued.active=true;issued.log.push('فعال‌سازی از فرم مشتری');render();}},
+    repair(problem){
+      if(!issued.active||issued.stage)return;
+      Object.assign(issued,{stage:1,kind:'تعمیر',problem,photo:'بدون تصویر'});
+      issued.log.push('درخواست تعمیر ۳۱۹ · '+problem);render();
+    },
+    reply(message){issued.log.push('مشتری · '+message);render();},
+    handoff(){return location.origin+location.pathname+'?garantio_code='+issued.code+'#ticket='+encode(issued,true);}
+  };
+  window.addEventListener('storage',e=>{if(e.key===storageKey)restore(e.newValue);});
   function draft() {
     return {logo,...data(0),...data(1),...data(2),styles:{...selected}};
   }
@@ -21,12 +89,12 @@
     return {...d,code:'GT-'+seq,active:d.start==='هنگام صدور',stage:0,months:0,stock:8,log:[d.source+' · '+d.customer]};
   }
   function reset(){
-    logo='';$('removeLogo').hidden=true;
+    seq=2486;logo='';$('removeLogo').hidden=true;
     forms.forEach(form=>form.reset());
     selected={card:'emerald',a4:'pearl'};
     sync();
     issued=newRecord();
-    issued.active=true;
+    serviceDefaults();issued.active=true;
     issued.log.push('گارانتی نمونه فعال شد');
     verified=false;
     go(0,false);
@@ -87,7 +155,12 @@
       $('fixSample').hidden=!option;
     }
     const editing=page<3;
+    $('deskActions').hidden=editing||issued.code==='GT-2486';
+    $('handoff').hidden=true;
+    $('logoThumb').src=logo?'data:image/png;base64,'+logo:'assets/icons/feature-certificate.webp';
+    $('logoText').textContent=logo?'تعویض نشان فروشگاه':'انتخاب تصویر یا رها کردن اینجا';
     const d=editing?draft():issued;
+    window.dispatchEvent(new CustomEvent('cardstyle',{detail:selected.card}));
     const format = editing ? d.format : issued.view || d.format;
     const label=themes[d.styles[format]][0];
     $('cardCopy').hidden=draft().format!=='card';
@@ -99,7 +172,8 @@
     text('duration',n(d.term)+' '+d.unit+' ضمانت'+(d.months?' + '+n(d.months)+' ماه تمدید':''));
     text('serialNo',d.serial);
     text('certNo',editing?'DEMO-2486':d.code);
-    window.previewDocument({...d, format, code:$('certNo').textContent});
+    save();
+    window.previewDocument({...d, transfer:editing?'':encode(d), format, code:$('certNo').textContent});
     $('facts').replaceChildren();
     function line(key,value){
       const row=document.createElement('div');
@@ -158,8 +232,8 @@
     ()=>go(1),()=>go(2),
     ()=>{
       if(!validDraft())return;
-      seq++; issued=newRecord();
-      forms.slice(4).forEach(f=>f.reset());sync();
+      seq=crypto.getRandomValues(new Uint32Array(1))[0]+10000; issued=newRecord();
+      forms.slice(4).forEach(f=>f.reset());serviceDefaults();sync();
       go(3);notify('کد '+issued.code+' صادر شد. موبایل و کد را بررسی کن.');
     },
     ()=>{
@@ -264,7 +338,10 @@
       $('removeLogo').hidden=false;render();
     }catch{logoPick.value='';notify('یک تصویر PNG یا JPG سالم و زیر ۲ مگابایت انتخاب کن.');}
   };
-  $('restart').onclick=reset;
+  $('restart').onclick=()=>{
+    reset();
+    if(location.search.includes('garantio_code='))history.replaceState(null,'',location.pathname+'#studio');
+  };
   for (const fmt of ['card','a4']) {
     $(fmt==='card'?'cardDoc':'sheetDoc').onclick=()=>{
       if(page<3){field(1,'format').value=fmt;drawThemes();}
@@ -274,6 +351,57 @@
   }
   $('studio').hidden=false;
   reset();
+  restoring=false;
+  try{restore(localStorage.getItem(storageKey));}catch{}
+  importLink();
+  window.addEventListener('hashchange',()=>{
+    if(!/^#(card|ticket)=/.test(location.hash))return;
+    importLink();
+    window.openCustomerForms();
+  });
+  const sampleProducts=document.createElement('div');
+  sampleProducts.id='sampleProducts';
+  const selector=$('productChoice');
+  selector.parentElement.before(sampleProducts);
+  const pictures=[
+    '<rect x="7" y="7" width="34" height="25" rx="3"/><path d="M7 32l-5 7h44l-5-7M19 36h10M15 22l6-6"/>',
+    '<rect x="8" y="4" width="32" height="14" rx="4"/><path d="M10 18v24h31M16 42h24M21 19v4h7v-4M28 21h14M18 29h14v4a7 7 0 01-14 0zM33 30q9 0 1 5M14 11h4"/><circle cx="32" cy="11" r="3"/>',
+    '<circle cx="11" cy="32" r="9"/><circle cx="37" cy="32" r="9"/><path d="M11 32l9-15h11L22 32H11m11 0-5-20h-5m0 0h9M37 32L29 9h6"/>',
+    '<path d="M4 16q0-4 4-4h7l4-6h10l4 6h7q4 0 4 4v20q0 4-4 4H8q-4 0-4-4zM36 17h3"/><circle cx="24" cy="26" r="10"/><path d="M19 26a5 5 0 015-5"/>'
+  ];
+  function markSample(){
+    [...sampleProducts.children].forEach((item,i)=>item.setAttribute('aria-pressed',String(i===selector.selectedIndex)));
+  }
+  pictures.forEach((art,i)=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true">'+art+'</svg>'+['لپ‌تاپ','اسپرسوساز','دوچرخه','دوربین'][i];
+    button.onclick=()=>{selector.selectedIndex=i;selector.dispatchEvent(new Event('change'));};
+    sampleProducts.append(button);
+  });
+  markSample();
+  selector.parentElement.style.display='none';
+  $('restart').addEventListener('click',markSample);
+  $('productChoice').onchange=e=>{
+    markSample();
+    const row=samples[e.target.selectedIndex];
+    field(0,'product').value=row[0];field(2,'serial').value=row[1];field(0,'cover').value=row[2];field(0,'term').value=row[5];
+    field(0,'unit').selectedIndex=0;
+    render();
+  };
+  $('logoZone').ondragover=e=>{e.preventDefault();$('logoZone').classList.add('over');};
+  $('logoZone').ondragleave=()=>$('logoZone').classList.remove('over');
+  $('logoZone').ondrop=e=>{
+    e.preventDefault();$('logoZone').classList.remove('over');
+    if(e.dataTransfer.files.length){logoPick.files=e.dataTransfer.files;logoPick.onchange();}
+  };
+  $('toForms').onclick=()=>window.openCustomerForms();
+  $('shareDesk').onclick=()=>{
+    $('handoff').hidden=false;
+    $('handoff').value=window.desk.handoff();
+    $('handoff').select();
+    navigator.clipboard?.writeText($('handoff').value).catch(()=>{});
+  };
   document.querySelectorAll('[data-step]').forEach(button=>{
     button.hidden=false;
     button.onclick=()=>{

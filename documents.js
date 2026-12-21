@@ -18,11 +18,11 @@
       end.setUTCDate(Math.min(day,new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()+1,0)).getUTCDate()));
     }
     const {logo,backBody,sheetBody,brand,product,customer,serial,cover,exclude,styles,format,code,cardTitle,tagline,backTitle,note,sheetTitle,subtitle,sheetNote}=d;
-    return {logo,backBody,sheetBody,brand,product,customer:d.printName?.trim()||customer.split(' · ')[0],serial,cover,exclude,styles,format,code,cardTitle,tagline,backTitle,note,sheetTitle,subtitle,sheetNote,from:date(start),to:date(end)};
+    return {transfer:d.transfer,logo,backBody,sheetBody,brand,product,customer:d.printName?.trim()||customer.split(' · ')[0],serial,cover,exclude,styles,format,code,cardTitle,tagline,backTitle,note,sheetTitle,subtitle,sheetNote,from:date(start),to:date(end)};
   }
   function generate(input){
     return new Promise((resolve,reject)=>{
-      worker??=new Worker('engine/worker.js',{type:'module'});
+      worker??=new Worker('engine/worker.js?v=desk1',{type:'module'});
       const timeout=setTimeout(()=>reject(Error('PDF timeout')),120000);
       worker.onerror=e=>{clearTimeout(timeout);reject(Error(e.message));};
       worker.onmessage=({data})=>{
