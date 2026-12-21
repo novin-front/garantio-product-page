@@ -13,4 +13,4 @@
 - [PDF.js 6.5.438](https://github.com/mozilla/pdf.js), Apache 2.0. [fflate 0.8.4](https://github.com/101arrowz/fflate), MIT. Licenses are in engine/.
 - engine/renderer.zip contains PHP sources and license notices for the preset renderer, mPDF and its runtime dependencies, Endroid QR Code, artwork and fonts. The browser adapter supplies fictional records and local substitutes for WordPress functions. No customer database is connected.
 
-- MQTT.js 5.18.0, MIT, see engine/mqtt-LICENSE.md. Demo messages use the public HiveMQ test broker with browser-side encryption and retained demo history.
+- MQTT.js 5.18.0, MIT, see engine/mqtt-LICENSE.md. New card events are encrypted in the browser and stored in Supabase. Legacy demo messages use the public HiveMQ test broker with browser-side encryption and retained demo history.

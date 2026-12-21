@@ -65,7 +65,7 @@
       if(typeof product!=='string'||!product.trim()||product.length>45||!Number.isInteger(term)||term<1||term>60)return;
       const ticket=match[1]==='ticket';
       if(ticket&&(!Array.isArray(log)||!log.every(x=>typeof x==='string')||typeof problem!=='string'||![0,1,2,3,4].includes(stage)))return;
-      const secret=!ticket&&typeof isActive==='string'&&/^[A-Za-z0-9+/]{22}==$/.test(isActive)?isActive:null;
+      const secret=!ticket&&typeof isActive==='string'&&/^(?:[A-Za-z0-9+/]{22}==|[A-Za-z0-9+/]{43}=)$/.test(isActive)?isActive:null;
       if(issued.code!==id || (secret && issued.secret!==secret)){
         const sample=samples.find(row=>row[0]===product);
         issued={...newRecord(),secret,revision:0,product,term,code:id,unit:days?'روز':'ماه',start:auto?'هنگام صدور':'فعال‌سازی مشتری',active:!!auto,customer:field(2,'customer').options[buyer?1:0].value,cover:sample?.[2]||'خدمات نمونه',serial:sample?.[1]||id,log:['ورود با کارت نمونه']};
@@ -77,6 +77,12 @@
   window.desk={
     get record(){return issued;},
     open:go,
+    selectCase(record){
+      forms[5].reset();
+      restore(JSON.stringify(record));
+      localStorage.setItem(storageKey,JSON.stringify(record));
+      go(5);
+    },
     activate(){if(!issued.active){issued.active=true;issued.log.push('فعال‌سازی از فرم مشتری');render();}},
     repair(problem){
       if(!issued.active||issued.stage)return;
@@ -92,7 +98,7 @@
       window.dispatchEvent(new Event('deskremote'));
     }
   };
-  window.addEventListener('storage',e=>{if(e.key===storageKey)restore(e.newValue);});
+
   function draft() {
     return {logo,...data(0),...data(1),...data(2),styles:{...selected}};
   }
@@ -172,7 +178,7 @@
     $('liveCase').hidden=!issued.stage;
     $('liveCase').textContent=issued.stage?'پروندهٔ ۳۱۹ · '+issued.product+' · '+issued.problem:'';
     $('agentInbox').hidden=!issued.stage;
-    $('agentInbox').textContent=issued.stage?issued.product+' · '+issued.code+'\n'+issued.log.slice(-4).join('\n'):'';
+    $('agentInbox').textContent=issued.stage?issued.product+' · '+issued.code+'\n'+issued.log.join('\n'):'';
     $('logoThumb').src=logo?'data:image/png;base64,'+logo:'assets/icons/feature-certificate.webp';
     $('logoText').textContent=logo?'تعویض نشان فروشگاه':'انتخاب تصویر یا رها کردن اینجا';
     const d=editing?draft():issued;
@@ -249,7 +255,8 @@
     ()=>{
       if(!validDraft())return;
       seq=crypto.getRandomValues(new Uint32Array(1))[0]+10000; issued=newRecord();
-      issued.secret=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+      issued.secret=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+      issued.issuer=true;
       issued.revision=0;
       forms.slice(4).forEach(f=>f.reset());serviceDefaults();sync();
       go(3);notify('کد '+issued.code+' صادر شد. موبایل و کد را بررسی کن.');

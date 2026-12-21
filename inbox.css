@@ -1,0 +1,9 @@
+#cases{border:1px solid #9edac4;background:#f2fffa;color:#064339;border-radius:18px;padding:14px 18px;margin:12px 0;grid-column:1/-1;min-width:0}
+#cases summary{cursor:pointer;font-weight:800;padding:6px}
+#cases small,#cases input{display:block;margin:10px 0}
+#cases input{width:100%;padding:10px;border:1px solid #abd4c7;border-radius:12px;font:inherit}
+#cases button{font:inherit;color:#075246;border:1px solid #b2dacc;background:white;padding:10px 14px;border-radius:14px;cursor:pointer;text-align:right;overflow-wrap:anywhere}
+#cases button:hover,#cases button[aria-pressed=true]{background:#075246;color:white}
+#caseList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;max-height:300px;overflow:auto}
+#caseList button{white-space:pre-line}
+#agentInbox{max-height:340px;overflow:auto;white-space:pre-line;overflow-wrap:anywhere}

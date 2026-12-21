@@ -130,6 +130,7 @@
       clearInterval(current.retry);clearTimeout(current.timer);
       current.client?.end(true);current=null;
     }
+    if(d.secret?.length===44)return;
     if(!d.secret||location.protocol==='file:'){status('');return;}
     if(!current){
       const session=current={secret:d.secret,role:location.hash.startsWith('#card=')?'customer':'support',
