@@ -11,15 +11,17 @@
   const field = (i,key) => forms[i].elements.namedItem(key);
   const data = i => Object.fromEntries(new FormData(forms[i]));
   const text = (id,value) => $(id).textContent=value;
+  let logo="";
   let page=0, seq=2486, selected, issued, verified;
   function draft() {
-    return {...data(0),...data(1),...data(2),styles:{...selected}};
+    return {logo,...data(0),...data(1),...data(2),styles:{...selected}};
   }
   function newRecord() {
     const d=draft();
     return {...d,code:'GT-'+seq,active:d.start==='هنگام صدور',stage:0,months:0,stock:8,log:[d.source+' · '+d.customer]};
   }
   function reset(){
+    logo='';$('removeLogo').hidden=true;
     forms.forEach(form=>form.reset());
     selected={card:'emerald',a4:'pearl'};
     sync();
@@ -86,22 +88,18 @@
     }
     const editing=page<3;
     const d=editing?draft():issued;
-    const [label,color]=themes[d.styles[d.format]];
-    const card=$('paper');
-    card.style.setProperty('--tone',color);
-    card.style.textAlign=d.align;
-    card.style.setProperty('--copySize',d.size+'px');
-    card.querySelector('.artBand').style.backgroundImage='url("assets/'+d.format+'-'+d.styles[d.format]+'-preview.webp")';
-    card.classList.toggle('sheet',d.format==='a4');
+    const format = editing ? d.format : issued.view || d.format;
+    const label=themes[d.styles[format]][0];
+    $('cardCopy').hidden=draft().format!=='card';
+    $('sheetCopy').hidden=!$('cardCopy').hidden;
+    $('cardDoc').setAttribute('aria-pressed',String(format==='card'));
+    $('sheetDoc').setAttribute('aria-pressed',String(format==='a4'));
     text('previewLabel',(editing?'پیش‌نمایش زنده':'سند صادرشده')+' · '+label+' · نمونهٔ آموزشی');
-    text('brandName',d.brand);
     text('itemName',d.product);
     text('duration',n(d.term)+' '+d.unit+' ضمانت'+(d.months?' + '+n(d.months)+' ماه تمدید':''));
-    text('coverage','پوشش: '+d.cover);
-    text('exceptions','استثنا: '+(d.exclude||'ندارد'));
-    text('noteText',d.note);
     text('serialNo',d.serial);
-    text('certNo',editing?'DEMO':d.code);
+    text('certNo',editing?'DEMO-2486':d.code);
+    window.previewDocument({...d, format, code:$('certNo').textContent});
     $('facts').replaceChildren();
     function line(key,value){
       const row=document.createElement('div');
@@ -245,8 +243,35 @@
   };
   $('seeLive').onclick=()=>$('live').focus();
   $('seeEditor').onclick=()=>$('editor').focus();
+  const logoPick=$('logoPick');
+  $('removeLogo').onclick=()=>{
+    logoPick.value='';logo='';$('removeLogo').hidden=true;render();
+  };
+  logoPick.onchange=async()=>{
+    const file=logoPick.files[0];
+    if(!file)return;
+    try{
+      if(file.size>=2097152||!['image/png','image/jpeg'].includes(file.type))throw Error();
+      const bitmap=await createImageBitmap(file);
+      const canvas=document.createElement('canvas');
+      const scale=Math.min(1,640/Math.max(bitmap.width,bitmap.height));
+      canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+      canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+      bitmap.close();
+      if(logoPick.files[0]!==file)return;
+      logo=canvas.toDataURL('image/png').split(',')[1];
+      $('removeLogo').hidden=false;render();
+    }catch{logoPick.value='';notify('یک تصویر PNG یا JPG سالم و زیر ۲ مگابایت انتخاب کن.');}
+  };
   $('restart').onclick=reset;
-  $('printDemo').onclick=()=>window.print();
+  for (const fmt of ['card','a4']) {
+    $(fmt==='card'?'cardDoc':'sheetDoc').onclick=()=>{
+      if(page<3){field(1,'format').value=fmt;drawThemes();}
+      else issued.view=fmt;
+      render();
+    };
+  }
   $('studio').hidden=false;
   reset();
   document.querySelectorAll('[data-step]').forEach(button=>{
