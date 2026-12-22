@@ -1,7 +1,7 @@
 (() => {
     // Only verified canonical product URLs belong here.
     const stores = {
-        zhaket: { host: 'zhaket.com', name: 'ژاکت', url: 'https://www.zhaket.com/' },
+        zhaket: { host: 'zhaket.com', name: 'ژاکت', url: '' },
         rtl: { host: 'rtl-theme.com', name: 'راست‌چین', url: '' },
     };
     const params = new URLSearchParams(location.search);
@@ -13,23 +13,20 @@
         requested === id || requested === stores[id].host ||
         (id === 'rtl' && requested === 'rtl-theme')
     ) ?? Object.keys(stores).find(id => matches(host, stores[id].host));
-    const productPage = referringPage?.protocol === 'https:' &&
-        ['www.zhaket.com', 'zhaket.com'].includes(host) &&
-        /^\/web\/(?:[a-z0-9]+-)*garanti(?:n)?o(?:-[a-z0-9]+)*\/?$/i.test(referringPage.pathname);
-    if (!key && !stores.zhaket.url) return;
-
     const guide = document.querySelector('a[href="service-guide.html"]');
     if (guide && key) guide.search = '?market=' + key;
     const back = document.querySelector('a[href="index.html#features"]');
     if (back && key) back.search = '?market=' + key;
 
     const store = stores[key || 'zhaket'];
-    const target = store.url || (key === 'zhaket' && productPage ? referringPage.origin + referringPage.pathname : '');
-    if (!target) return;
-    const destination = new URL(target);
-    if (destination.protocol !== 'https:' || !matches(destination.hostname, store.host)) return;
+    if (!store.url) return;
+    const destination = new URL(store.url);
+    if (destination.protocol !== 'https:' || !matches(destination.hostname, store.host)
+        || !/^\/web\/[a-z0-9-]+\/?$/i.test(destination.pathname)) return;
+    document.querySelectorAll('[data-market-notice]').forEach(note => note.hidden = true);
     document.querySelectorAll('[data-buy]').forEach(link => {
         link.href = destination.href;
+        link.removeAttribute('title');
         link.textContent = 'خرید از ' + store.name;
     });
 })();
